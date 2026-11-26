@@ -721,6 +721,25 @@ const Dashboard = () => {
     mergeFuentes(vendedorData?.analisisFuentes);
     mergeFuentes(closerData?.analisisFuentes);
 
+    // ── Datos dinámicos para Foco del Día y Centro de Control ───────────────
+    const oportunidadesActivasList = allOportunidades.filter(o => !isOportunidadGanada(o) && !isOportunidadPerdida(o));
+    const getOppMonto = (o) => Number(o?.monto || o?.valor || o?.customMetricValue || 0);
+    const topOportunidad = oportunidadesActivasList.reduce((best, curr) => {
+        if (!best) return curr;
+        return getOppMonto(curr) > getOppMonto(best) ? curr : best;
+    }, null);
+    const valorOportunidadesActivas = oportunidadesActivasList.reduce((acc, o) => acc + getOppMonto(o), 0);
+    const totalFacturadoClientes = allClientes.reduce((acc, c) => acc + (Number(c.totalFacturado || c.facturado) || 0), 0);
+
+    const prospectosSinContactarList = allProspectos.filter(p => {
+        const estado = calcularEstado(p, getOportunidadesActivas(p.id || p._id));
+        return estado !== 'en_contacto' && estado !== 'activo' && estado !== 'con_oportunidad' && estado !== 'perdido';
+    });
+    const proximoSinContactar = prospectosSinContactarList[0] || null;
+    const tareasPendientesCount = teamTasks.filter(t => t.estado !== 'completada').length;
+    const tareasCompletadasCount = teamTasks.filter(t => t.estado === 'completada').length;
+    const proximaReunion = reuniones[0] || null;
+
     return (
         <motion.div
             className="h-full flex flex-col gap-3 p-3 xl:overflow-hidden bg-gray-50/50 scrollbar-hide"
@@ -830,75 +849,138 @@ const Dashboard = () => {
                                 <motion.div key="resumen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} className="h-full flex flex-col gap-4">
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0 pb-1">
 
-                                    <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col h-full">
-                                        <div className="flex items-center gap-3 mb-6 shrink-0">
-                                            <Rocket className="w-6 h-6 text-(--theme-600)" />
-                                            <div>
-                                                <h3 className="text-sm font-black uppercase tracking-widest text-gray-800">Atajos Rápidos</h3>
-                                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Acciones frecuentes</p>
-                                            </div>
-                                        </div>
+                                    <div className="flex flex-col h-full min-h-0">
+                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0">
+                                            <Zap className="w-4 h-4 text-(--theme-600)" /> Foco del Día
+                                        </h3>
 
                                         <div className="grid grid-cols-2 gap-3 flex-1">
-                                            <button onClick={() => navigate('/vendedor/prospectos')} className="group flex flex-col items-center justify-center gap-1.5 bg-white border border-gray-100 rounded-xl p-4 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
-                                                <div className="p-2 rounded-full transition-colors duration-300 group-hover:bg-(--theme-50)">
-                                                    <UserPlus className="w-6 h-6 text-gray-400 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
-                                                </div>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-600 group-hover:text-(--theme-700) transition-colors duration-300 mt-1">Prospectos</span>
+                                            {/* 1. Mejor Oportunidad */}
+                                            <button
+                                                onClick={() => {
+                                                    if (topOportunidad?.cliente_id) {
+                                                        const esClienteOpp = topOportunidad.cliente_tipo === 'cliente';
+                                                        navigate(esClienteOpp ? '/vendedor/clientes' : '/vendedor/prospectos', {
+                                                            state: { openClienteId: topOportunidad.cliente_id, selectedId: topOportunidad.cliente_id }
+                                                        });
+                                                    } else {
+                                                        navigate('/vendedor/oportunidades');
+                                                    }
+                                                }}
+                                                className="group flex flex-col items-center justify-center text-center gap-1.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                            >
+                                                <span className="text-3xl font-black text-gray-800 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
+                                                    {topOportunidad ? formatMoney.format(getOppMonto(topOportunidad)) : '$0'}
+                                                </span>
+                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 mt-1">
+                                                    Mejor Oportunidad
+                                                </span>
+                                                <span className="text-xs font-semibold text-gray-400 truncate max-w-full">
+                                                    {topOportunidad
+                                                        ? (topOportunidad.titulo || topOportunidad.nombre || 'Oportunidad activa')
+                                                        : 'Sin activas'}
+                                                </span>
                                             </button>
-                                            <button onClick={() => navigate('/vendedor/calendario')} className="group flex flex-col items-center justify-center gap-1.5 bg-white border border-gray-100 rounded-xl p-4 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
-                                                <div className="p-2 rounded-full transition-colors duration-300 group-hover:bg-indigo-50">
-                                                    <Calendar className="w-6 h-6 text-gray-400 group-hover:text-indigo-600 group-hover:scale-110 transition-all duration-300" />
-                                                </div>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-600 group-hover:text-indigo-700 transition-colors duration-300 mt-1">Mi Agenda</span>
+
+                                            {/* 2. Sin Contactar */}
+                                            <button
+                                                onClick={() => {
+                                                    if (proximoSinContactar) {
+                                                        navigate('/vendedor/prospectos', {
+                                                            state: { selectedId: proximoSinContactar.id || proximoSinContactar._id }
+                                                        });
+                                                    } else {
+                                                        navigate('/vendedor/prospectos');
+                                                    }
+                                                }}
+                                                className="group flex flex-col items-center justify-center text-center gap-1.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                            >
+                                                <span className="text-3xl font-black text-gray-800 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
+                                                    {sinContactar}
+                                                </span>
+                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 mt-1">
+                                                    Sin Contactar
+                                                </span>
+                                                <span className="text-xs font-semibold text-gray-400 truncate max-w-full">
+                                                    {proximoSinContactar
+                                                        ? (proximoSinContactar.nombres || proximoSinContactar.nombre || 'Prospecto')
+                                                        : 'Todo al día'}
+                                                </span>
                                             </button>
-                                            <button onClick={() => setHealthTab('tareas')} className="group flex flex-col items-center justify-center gap-1.5 bg-white border border-gray-100 rounded-xl p-4 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
-                                                <div className="p-2 rounded-full transition-colors duration-300 group-hover:bg-rose-50">
-                                                    <Bell className="w-6 h-6 text-gray-400 group-hover:text-rose-600 group-hover:scale-110 transition-all duration-300" />
-                                                </div>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-600 group-hover:text-rose-700 transition-colors duration-300 mt-1">Tareas</span>
+
+                                            {/* 3. Crear Tarea */}
+                                            <button
+                                                onClick={() => {
+                                                    setEditingTask(null);
+                                                    setNewTask({ titulo: '', descripcion: '', prioridad: 'media' });
+                                                    setShowTaskModal(true);
+                                                }}
+                                                className="group flex flex-col items-center justify-center text-center gap-2.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                            >
+                                                <Plus strokeWidth={2.5} className="w-8 h-8 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
+                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 group-hover:text-(--theme-700) transition-colors">
+                                                    Crear Tarea
+                                                </span>
                                             </button>
-                                            <button onClick={() => setHealthTab('kpis')} className="group flex flex-col items-center justify-center gap-1.5 bg-white border border-gray-100 rounded-xl p-4 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
-                                                <div className="p-2 rounded-full transition-colors duration-300 group-hover:bg-emerald-50">
-                                                    <TrendingUp className="w-6 h-6 text-gray-400 group-hover:text-emerald-600 group-hover:scale-110 transition-all duration-300" />
-                                                </div>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-600 group-hover:text-emerald-700 transition-colors duration-300 mt-1">Métricas</span>
+
+                                            {/* 4. Agendar Cita / Siguiente Cita */}
+                                            <button
+                                                onClick={() => {
+                                                    if (proximaReunion) {
+                                                        navigate(proximaReunion.esCliente ? '/vendedor/clientes' : '/vendedor/prospectos', {
+                                                            state: { selectedId: proximaReunion.cliente?.id || proximaReunion.clienteId }
+                                                        });
+                                                    } else {
+                                                        navigate('/vendedor/calendario');
+                                                    }
+                                                }}
+                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                            >
+                                                <Calendar strokeWidth={2.3} className="w-8 h-8 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
+                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 group-hover:text-(--theme-700) transition-colors">
+                                                    {proximaReunion ? 'Siguiente Cita' : 'Agendar Cita'}
+                                                </span>
+                                                {proximaReunion && (
+                                                    <span className="text-xs font-semibold text-gray-400 truncate max-w-full">
+                                                        {proximaReunion.cliente?.nombres || new Date(proximaReunion.fecha).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })}
+                                                    </span>
+                                                )}
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col h-full">
-                                        <div className="flex items-center gap-3 mb-6 shrink-0">
-                                            <Sliders className="w-6 h-6 text-(--theme-600)" />
-                                            <div>
-                                                <h3 className="text-sm font-black uppercase tracking-widest text-gray-800">Centro de Control</h3>
-                                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Módulos principales del sistema</p>
-                                            </div>
-                                        </div>
+                                    <div className="flex flex-col h-full min-h-0">
+                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0">
+                                            <Sliders className="w-4 h-4 text-(--theme-600)" /> Centro de Control
+                                        </h3>
 
                                         <div className="flex-1 flex flex-col gap-3 min-h-0">
-                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border border-gray-100 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
+                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5">
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
                                                 </div>
                                                 <div className="flex items-start justify-between w-full mb-3 relative z-10">
-                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-(--theme-700) transition-colors">Métricas</h4>
+                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-(--theme-700) transition-colors">Métricas y Dinero</h4>
                                                 </div>
                                                 <div className="flex items-center gap-4 relative z-10">
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Prospectos</p>
-                                                        <p className="text-sm font-black text-gray-700">{allProspectos.length}</p>
+                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">En Oportunidades</p>
+                                                        <p className="text-sm font-black text-gray-700">{formatMoney.format(valorOportunidadesActivas)}</p>
                                                     </div>
-                                                    <div className="w-px h-6 bg-gray-200/50" />
+                                                    <div className="w-px h-6 bg-gray-200/70" />
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Clientes</p>
-                                                        <p className="text-sm font-black text-gray-700">{allClientes.length}</p>
+                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Facturado</p>
+                                                        <p className="text-sm font-black text-gray-700">{formatMoney.format(totalFacturadoClientes)}</p>
                                                     </div>
                                                 </div>
                                             </motion.button>
 
-                                            <motion.button layoutId="panel-tareas" onClick={() => setHealthTab('tareas')} className="flex-1 justify-center bg-white border border-gray-100 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
+                                            <motion.button
+                                                layoutId="panel-tareas"
+                                                onClick={() => setHealthTab('tareas')}
+                                                className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5"
+                                            >
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
@@ -909,28 +991,33 @@ const Dashboard = () => {
                                                 <div className="flex items-center gap-4 relative z-10">
                                                     <div>
                                                         <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Pendientes</p>
-                                                        <p className="text-sm font-black text-gray-700">{teamTasks.filter(t => t.estado !== 'completada').length}</p>
+                                                        <p className="text-sm font-black text-gray-700">{tareasPendientesCount}</p>
+                                                    </div>
+                                                    <div className="w-px h-6 bg-gray-200/70" />
+                                                    <div>
+                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Completadas</p>
+                                                        <p className="text-sm font-black text-gray-700">{tareasCompletadasCount}</p>
                                                     </div>
                                                 </div>
                                             </motion.button>
 
-                                            <button onClick={() => navigate('/vendedor/prospectos')} className="flex-1 justify-center bg-white border border-gray-100 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-gray-200 hover:-translate-y-1">
+                                            <button onClick={() => setHealthTab('acciones')} className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5">
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
                                                     <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
                                                 </div>
                                                 <div className="flex items-start justify-between w-full mb-3 relative z-10">
-                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-blue-700 transition-colors">Prospectos</h4>
+                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-blue-700 transition-colors">Actividad Reciente</h4>
                                                 </div>
                                                 <div className="flex items-center gap-4 relative z-10">
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Totales</p>
-                                                        <p className="text-sm font-black text-gray-700">{prospectosActivos}</p>
+                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Esfuerzos {periodoSuffix}</p>
+                                                        <p className="text-sm font-black text-gray-700">{mP.llamadas}</p>
                                                     </div>
-                                                    <div className="w-px h-6 bg-gray-200/50" />
+                                                    <div className="w-px h-6 bg-gray-200/70" />
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Contactados</p>
-                                                        <p className="text-sm font-black text-gray-700">{enContacto}</p>
+                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Nuevos {periodoSuffix}</p>
+                                                        <p className="text-sm font-black text-gray-700">{mP.prospectos}</p>
                                                     </div>
                                                 </div>
                                             </button>
@@ -1229,19 +1316,31 @@ const Dashboard = () => {
 
 
                         {healthTab === 'acciones' && (
-                            <div className="h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-500">
-                                <div className="flex items-center justify-between mb-4 px-1">
-                                    <div>
-                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-800">Acciones Realizadas</h3>
-                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Historial de actividad reciente</p>
+                            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col h-full bg-white border border-gray-200 rounded-xl p-5 shadow-sm relative z-20 overflow-hidden">
+                                <div className="flex items-center justify-between pb-4 mb-4 border-b border-gray-100 shrink-0">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                            <History className="w-4 h-4" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-sm font-black text-gray-800 uppercase tracking-widest">Actividad Reciente</h2>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Historial de acciones realizadas</p>
+                                        </div>
                                     </div>
-                                    <button
-                                        onClick={fetchActividades}
-                                        disabled={loadingActividades}
-                                        className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-400"
-                                    >
-                                        <RefreshCw className={`w-3.5 h-3.5 ${loadingActividades ? 'animate-spin' : ''}`} />
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={fetchActividades}
+                                            disabled={loadingActividades}
+                                            className="p-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-gray-700 shadow-sm"
+                                            title="Actualizar"
+                                        >
+                                            <RefreshCw className={`w-3.5 h-3.5 ${loadingActividades ? 'animate-spin' : ''}`} />
+                                        </button>
+                                        <button onClick={() => setHealthTab('resumen')} className="p-2 bg-gray-50 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-2 shadow-sm">
+                                            <ChevronLeft className="w-4 h-4" />
+                                            <span className="text-[10px] font-black uppercase tracking-widest">Volver al Resumen</span>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {loadingActividades ? (
@@ -1319,7 +1418,7 @@ const Dashboard = () => {
                                         })}
                                     </div>
                                 )}
-                            </div>
+                            </motion.div>
                         )}
 
                         {healthTab === 'proximamente' && (
@@ -1342,22 +1441,25 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="w-80 shrink-0 flex flex-col gap-3 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
+                <div className="w-80 shrink-0 flex flex-col gap-4 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
 
-                    <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col flex-1 min-h-0">
-                        <h3 className="text-sm font-black text-gray-800 flex items-center gap-2 mb-4 shrink-0 uppercase tracking-widest">
+                    <div className="flex flex-col flex-1 min-h-0">
+                        <h3 className="text-xs font-black text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
                             <Phone className="w-4 h-4 text-rose-500" /> Recordatorios Pendientes
                         </h3>
-                        <div className="flex-1 overflow-y-auto space-y-2" style={{ scrollbarWidth: 'none' }}>
+                        <div className="flex-1 overflow-y-auto space-y-2.5 pr-0.5" style={{ scrollbarWidth: 'none' }}>
                             {recordatorios.length === 0 ? (
-                                <p className="text-xs text-gray-400 text-center py-3">Sin recordatorios hoy.</p>
+                                <div className="h-full min-h-[100px] flex flex-col items-center justify-center gap-1.5 p-4">
+                                    <Phone className="w-5 h-5 text-gray-300" />
+                                    <p className="text-xs text-gray-400 font-medium text-center">Sin recordatorios hoy.</p>
+                                </div>
                             ) : (
                                 recordatorios.map((p, idx) => {
                                     const esVencido = new Date(p.proximaLlamada) < new Date();
                                     return (
                                         <div
                                             key={p.id || p._id || `rec-${idx}`}
-                                            className={`relative overflow-hidden group ${esVencido ? 'bg-linear-to-br from-rose-500 to-rose-600' : 'bg-linear-to-br from-(--theme-500) to-(--theme-600)'} rounded-lg p-2 shadow-sm hover:shadow-md transition-all cursor-pointer`}
+                                            className={`relative overflow-hidden group ${esVencido ? 'bg-linear-to-br from-rose-500 to-rose-600' : 'bg-linear-to-br from-(--theme-500) to-(--theme-600)'} rounded-xl p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer`}
                                             onClick={() => {
                                                 if (p.esCliente) {
                                                     navigate('/vendedor/clientes', { state: { selectedId: p.id || p._id } });
@@ -1400,15 +1502,18 @@ const Dashboard = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col flex-1 min-h-0">
-                        <h3 className="text-sm font-black text-gray-800 flex items-center gap-2 mb-4 shrink-0 uppercase tracking-widest">
+                    <div className="flex flex-col flex-1 min-h-0">
+                        <h3 className="text-xs font-black text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
                             <Calendar className="w-4 h-4 text-(--theme-500)" /> Próximas Citas
                         </h3>
-                        <div className="flex-1 overflow-y-auto space-y-2" style={{ scrollbarWidth: 'none' }}>
+                        <div className="flex-1 overflow-y-auto space-y-2.5 pr-0.5" style={{ scrollbarWidth: 'none' }}>
                             {loadingReuniones ? (
                                 <div className="flex justify-center p-4"><RefreshCw className="animate-spin text-gray-400 w-4 h-4" /></div>
                             ) : reuniones.length === 0 ? (
-                                <p className="text-xs text-gray-400 text-center py-3">Libre de reuniones.</p>
+                                <div className="h-full min-h-[100px] flex flex-col items-center justify-center gap-1.5 p-4">
+                                    <Calendar className="w-5 h-5 text-gray-300" />
+                                    <p className="text-xs text-gray-400 font-medium text-center">Libre de reuniones.</p>
+                                </div>
                             ) : (
                                 reuniones.map(r => {
                                     const rFecha = new Date(r.fecha);
@@ -1417,7 +1522,7 @@ const Dashboard = () => {
                                     return (
                                         <div
                                             key={r.id || r._id}
-                                            className={`relative overflow-hidden group ${esHoy ? 'bg-linear-to-br from-emerald-500 to-emerald-600' : 'bg-linear-to-br from-indigo-600 to-indigo-700'} rounded-lg p-2.5 shadow-sm hover:shadow-md transition-all cursor-pointer`}
+                                            className={`relative overflow-hidden group ${esHoy ? 'bg-linear-to-br from-emerald-500 to-emerald-600' : 'bg-linear-to-br from-indigo-600 to-indigo-700'} rounded-xl p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer`}
                                             onClick={() => {
                                                 // Navegar al perfil del cliente/prospecto
                                                 if (r.esCliente) {

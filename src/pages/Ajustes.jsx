@@ -292,22 +292,22 @@ export default function VendedorAjustes() {
     ];
 
     return (
-        <div className="min-h-screen md:h-full md:min-h-0 bg-white md:bg-(--theme-50)/20 -m-4 md:m-0 md:overflow-hidden">
-            <div className="md:h-full md:min-h-0">
-                <div className="max-w-(--breakpoint-2xl) mx-auto md:px-10 py-6 md:py-4 pb-16 md:pb-0 md:h-full md:min-h-0 md:flex md:flex-col md:overflow-hidden">
+        <div className="min-h-screen md:h-full md:min-h-0 bg-white md:bg-(--theme-50)/20 -m-4 md:m-0 md:overflow-y-auto">
+            <div className="md:min-h-full">
+                <div className="max-w-(--breakpoint-2xl) mx-auto md:px-10 py-5 md:py-4 pb-16 md:pb-6 md:flex md:flex-col">
 
                     {/* ═══ HERO HEADER ═══ */}
-                    <div className="relative md:rounded-3xl overflow-hidden mb-6 md:mb-8 md:shadow-xl border-b md:border border-(--theme-200)/50">
+                    <div className="relative md:rounded-3xl overflow-hidden mb-5 md:mb-5 md:shadow-xl border-b md:border border-(--theme-200)/50 shrink-0">
                         {/* Gradient Banner */}
-                        <div className={`h-32 sm:h-40 bg-linear-to-br ${roleBg} relative`} />
+                        <div className={`h-20 sm:h-24 bg-linear-to-br ${roleBg} relative`} />
 
                         {/* Content below banner */}
-                        <div className="bg-white px-5 sm:px-8 pb-5">
+                        <div className="bg-white px-5 sm:px-7 pt-3 pb-4">
                             {/* Avatar overlapping banner */}
-                            <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-8 sm:-mt-10">
-                                <div className="relative w-fit">
-                                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-1 shadow-lg ring-4 ring-white flex items-center justify-center">
-                                        <div className={`w-full h-full rounded-2xl bg-linear-to-br ${roleBg} flex items-center justify-center text-white text-3xl sm:text-4xl font-black shadow-sm`}>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
+                                <div className="relative w-fit -mt-10 sm:-mt-12">
+                                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1 shadow-lg ring-4 ring-white flex items-center justify-center">
+                                        <div className={`w-full h-full rounded-2xl bg-linear-to-br ${roleBg} flex items-center justify-center text-white text-2xl sm:text-3xl font-black shadow-sm`}>
                                             {String(user?.nombre || 'U').charAt(0).toUpperCase()}
                                         </div>
                                     </div>
@@ -319,8 +319,8 @@ export default function VendedorAjustes() {
                                 </div>
 
                                 <div className="flex-1 pb-0">
-                                    <h1 className="text-xl sm:text-2xl font-black text-(--theme-900) leading-tight">{user?.nombre || 'Usuario'}</h1>
-                                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                    <h1 className="text-lg sm:text-xl font-black text-(--theme-900) leading-tight">{user?.nombre || 'Usuario'}</h1>
+                                    <div className="flex flex-wrap items-center gap-2 mt-1">
                                         <span className="text-(--theme-500) text-sm font-medium">@{user?.usuario || 'usuario'}</span>
                                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold text-white bg-linear-to-r ${roleBg}`}>
                                             {user?.rol || 'Rol'}
@@ -335,7 +335,7 @@ export default function VendedorAjustes() {
 
                                 <button
                                     onClick={handleLogout}
-                                    className="self-start sm:self-end flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-red-500 bg-red-50 hover:bg-red-100 border border-red-100 transition-all mt-3 md:mt-0"
+                                    className="self-start sm:self-end flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-red-500 bg-red-50 hover:bg-red-100 border border-red-100 transition-all mt-2 md:mt-0"
                                 >
                                     <LogOut size={15} />
                                     <span>Salir</span>
@@ -345,18 +345,18 @@ export default function VendedorAjustes() {
                     </div>
 
                     {/* ═══ GRID CONTENT ═══ */}
-                    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 md:gap-8 items-start lg:items-stretch md:flex-1 md:min-h-0">
+                    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-5 md:gap-6 items-start lg:items-stretch md:flex-1 md:min-h-0">
 
                         {/* ═══ TABS SIDEBAR (Hybrid) ═══ */}
                         <div className="z-10 px-3 md:px-0 lg:flex lg:flex-col">
-                            <div className="flex lg:flex-col gap-2 bg-white/80 backdrop-blur-md p-1.5 lg:p-2 md:rounded-2xl lg:shadow-sm md:border border-(--theme-200) border-b overflow-x-auto no-scrollbar lg:overflow-visible lg:min-h-[250px] snap-x snap-mandatory">
+                            <div className="flex lg:flex-col gap-1.5 bg-white/80 backdrop-blur-md p-1.5 lg:p-2 md:rounded-2xl lg:shadow-sm md:border border-(--theme-200) border-b overflow-x-auto no-scrollbar lg:overflow-visible snap-x snap-mandatory">
                                 {tabs.map(({ id, label, icon: Icon }) => {
                                     const isActive = activeTab === id;
                                     return (
                                         <button
                                             key={id}
                                             onClick={() => setActiveTab(id)}
-                                            className={`snap-start flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap transition-all shrink-0 lg:w-full
+                                            className={`snap-start flex items-center justify-center lg:justify-start gap-3 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all shrink-0 lg:w-full
                                                 ${isActive
                                                     ? `bg-linear-to-r ${roleBg} text-white shadow-lg shadow-(--theme-500)/20`
                                                     : 'text-(--theme-500) hover:text-(--theme-700) hover:bg-(--theme-50)'}`}
@@ -369,10 +369,10 @@ export default function VendedorAjustes() {
                             </div>
 
                             {/* Info Card desktop only */}
-                            <div className="hidden lg:flex mt-6 p-5 bg-linear-to-br from-(--theme-50) to-white rounded-3xl border border-(--theme-200) shadow-sm overflow-hidden relative group flex-col min-h-40">
+                            <div className="hidden lg:flex mt-4 p-4 bg-linear-to-br from-(--theme-50) to-white rounded-3xl border border-(--theme-200) shadow-sm overflow-hidden relative group flex-col">
                                 <div className={`absolute top-0 right-0 w-24 h-24 bg-linear-to-br ${roleBg} opacity-5 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform duration-700`} />
                                 <h3 className="text-xs font-black text-(--theme-400) uppercase tracking-widest mb-2">Estado de Cuenta</h3>
-                                <div className="space-y-3">
+                                <div className="space-y-2.5">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-bold text-(--theme-600)">Plan</span>
                                         <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black text-white bg-linear-to-r ${roleBg}`}>{(planData?.plan || 'Gratis').toUpperCase()}</span>
@@ -401,12 +401,12 @@ export default function VendedorAjustes() {
                         </div>
 
                         {/* ═══ MAIN CONTENT ═══ */}
-                        <div className="space-y-6">
+                        <div className="space-y-6 h-full">
 
                             {/* ═══ TAB: PERFIL ═══ */}
                             {activeTab === 'perfil' && (
-                                <form onSubmit={handleSaveProfile}>
-                                    <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible lg:min-h-[460px]">
+                                <form onSubmit={handleSaveProfile} className="h-full">
+                                    <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible h-full">
                                         <div className="" />
                                         <div className="p-6 sm:p-8 h-full flex flex-col">
                                             <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2.5">
@@ -459,7 +459,7 @@ export default function VendedorAjustes() {
                             {/* ═══ TAB: SEGURIDAD ═══ */}
                             {activeTab === 'seguridad' && (
                                 <form onSubmit={handleSavePass}>
-                                    <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible lg:min-h-[460px]">
+                                    <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible">
                                         <div className="" />
                                         <div className="p-6 sm:p-8 h-full flex flex-col">
                                             <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2.5">
@@ -523,7 +523,7 @@ export default function VendedorAjustes() {
                             )}
 
                             {activeTab === 'integraciones' && (
-                                <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible lg:min-h-[460px]">
+                                <div className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-(--theme-200) overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible">
                                     <div className="p-4 sm:p-6 h-full flex flex-col">
                                         <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
                                             <div className="p-1.5 rounded-lg bg-white border border-slate-200 shadow-sm">
@@ -635,7 +635,7 @@ export default function VendedorAjustes() {
                             )}
 
                             {activeTab === 'colores' && (
-                                <section className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-slate-200 overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible lg:min-h-[460px]">
+                                <section className="bg-white md:rounded-3xl md:shadow-xl border-b md:border border-slate-200 overflow-x-hidden overflow-y-auto max-h-[72vh] lg:max-h-none lg:overflow-visible">
                                     <div className="p-4 sm:p-6 bg-(--theme-50)/30 shadow-inner h-full flex flex-col">
                                         <h2 className="text-base font-bold text-slate-800 mb-5 flex items-center gap-2">
                                             <div className="p-2 rounded-xl bg-(--theme-100) text-(--theme-600)">

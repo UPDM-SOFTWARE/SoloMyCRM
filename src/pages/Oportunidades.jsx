@@ -557,54 +557,49 @@ const Oportunidades = () => {
                     </div>
 
                     {loading ? (
-                        <div className="bg-white md:border md:border-slate-200 md:rounded-2xl md:shadow-sm overflow-hidden">
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm">
-                                    <thead className="bg-slate-50/80 text-slate-400 uppercase">
-                                        <tr>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
-                                            <th className="px-4 py-4 text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-16 mx-auto animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-28 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
-                                            <th className="px-4 py-4 text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-14 mx-auto animate-pulse"></div></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {[1, 2, 3, 4, 5].map((idx) => (
-                                            <tr key={idx}>
-                                                <td className="px-4 py-5 font-medium">
-                                                    <div className="space-y-2">
-                                                        <div className="h-4 bg-slate-200/80 rounded-md w-32 animate-pulse"></div>
-                                                        <div className="h-3 bg-slate-100 rounded-md w-24 animate-pulse"></div>
-                                                        <div className="flex items-center gap-1 pt-0.5">
-                                                            {[1, 2, 3, 4, 5].map((s) => (
-                                                                <div key={s} className="h-2.5 w-2.5 rounded-full bg-amber-100 animate-pulse"></div>
-                                                            ))}
+                        <div className="flex flex-col flex-1 min-h-0 w-full rounded-2xl overflow-hidden">
+                            <div className="rounded-2xl flex-1 min-h-0 relative bg-slate-100">
+                                <div className="absolute inset-0 p-3 flex gap-3 overflow-x-auto overflow-y-hidden items-stretch">
+                                    {[3, 2, 4, 2, 1].map((cardCount, colIdx) => (
+                                        <div
+                                            key={colIdx}
+                                            style={{ minWidth: '280px', maxWidth: '280px', flexShrink: 0 }}
+                                            className="flex flex-col gap-3 h-full"
+                                        >
+                                            {/* Header skeleton */}
+                                            <div className="h-[52px] rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 flex items-center justify-between animate-pulse">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                                                    <div className="h-3.5 w-28 rounded-md bg-slate-200" />
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    <div className="h-5 w-7 rounded-full bg-slate-100" />
+                                                    <div className="h-5 w-12 rounded-md bg-slate-100" />
+                                                </div>
+                                            </div>
+
+                                            {/* Cards container skeleton */}
+                                            <div className="flex flex-col gap-2 p-2.5 flex-1 min-h-0 rounded-xl bg-white/80 border border-slate-200 overflow-hidden">
+                                                {Array.from({ length: cardCount }).map((_, cardIdx) => (
+                                                    <div
+                                                        key={cardIdx}
+                                                        className="bg-white rounded-xl border border-slate-200 border-l-4 border-l-slate-200 p-3 space-y-2.5 animate-pulse shadow-2xs"
+                                                    >
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <div className="h-4 bg-slate-200 rounded-md w-3/4" />
+                                                            <div className="h-4 w-4 bg-slate-100 rounded" />
+                                                        </div>
+                                                        <div className="h-3 bg-slate-100 rounded-md w-1/2" />
+                                                        <div className="flex items-center justify-between pt-1">
+                                                            <div className="h-4 bg-slate-200/80 rounded-md w-20" />
+                                                            <div className="h-3 bg-slate-100 rounded-md w-16" />
                                                         </div>
                                                     </div>
-                                                </td>
-                                                <td className="px-4 py-5"><div className="h-4 bg-slate-100 rounded-md w-24 animate-pulse"></div></td>
-                                                <td className="px-4 py-5">
-                                                    <div className="space-y-1.5">
-                                                        <div className="h-3.5 bg-slate-100 rounded-md w-28 animate-pulse"></div>
-                                                        <div className="h-3.5 bg-slate-100 rounded-md w-20 animate-pulse"></div>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-5 text-center"><div className="h-5 bg-slate-200/80 rounded-full w-20 mx-auto animate-pulse"></div></td>
-                                                <td className="px-4 py-5"><div className="h-4 bg-slate-100 rounded-md w-36 animate-pulse"></div></td>
-                                                <td className="px-4 py-5"><div className="h-4 bg-slate-100 rounded-md w-24 animate-pulse"></div></td>
-                                                <td className="px-4 py-5 text-center">
-                                                    <div className="flex justify-center gap-1.5">
-                                                        <div className="h-7 w-7 rounded-lg bg-slate-100 animate-pulse"></div>
-                                                        <div className="h-7 w-7 rounded-lg bg-slate-100 animate-pulse"></div>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     ) : (

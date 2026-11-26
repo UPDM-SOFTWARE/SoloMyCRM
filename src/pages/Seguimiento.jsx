@@ -1355,8 +1355,8 @@ const Seguimiento = () => {
     }
 // VISTA PRINCIPAL (LISTA DE PROSPECTOS)
     return (
-        <div className={`md:bg-slate-50 md:p-6 bg-white -m-4 md:m-0 p-4 flex flex-col w-full ${vistaKanban ? 'flex-1 h-full min-h-0 overflow-hidden pb-4 md:pb-4' : 'min-h-screen pb-8 md:pb-6'}`}>
-            <div className={`max-w-[1600px] w-full mx-auto flex flex-col ${vistaKanban ? 'h-full flex-1' : 'space-y-6'}`}>
+        <div className={`md:bg-slate-50 md:p-6 bg-white -m-4 md:m-0 p-4 flex flex-col flex-1 w-full ${vistaKanban ? 'h-full min-h-0 overflow-hidden pb-4 md:pb-4' : 'pb-8 md:pb-6'}`}>
+            <div className={`max-w-[1600px] w-full mx-auto flex flex-col flex-1 ${vistaKanban ? 'h-full' : 'space-y-6'}`}>
                 {/* Header and Controls */}
                 <div className="flex flex-col xl:flex-row xl:items-center gap-4 mb-3 shrink-0">
                     {/* Title - Left Aligned */}
@@ -1498,8 +1498,8 @@ const Seguimiento = () => {
 
                 {/* Lista de Prospectos (Tarjetas o Tabla simplificada) */}
                 {loading ? (
-                    <div className="bg-white md:border md:border-slate-200 md:rounded-2xl md:shadow-sm overflow-hidden">
-                        <div className="overflow-x-auto">
+                    <div className="bg-white md:border md:border-slate-200 md:rounded-2xl md:shadow-sm overflow-hidden flex-1 flex flex-col min-h-0">
+                        <div className="overflow-x-auto flex-1">
                             <table className="min-w-full text-sm">
                                 <thead className="bg-slate-50/80 text-slate-400 uppercase">
                                     <tr>
@@ -1513,7 +1513,7 @@ const Seguimiento = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {[1, 2, 3, 4, 5].map((idx) => (
+                                    {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
                                         <tr key={idx}>
                                             <td className="px-4 py-5 font-medium">
                                                 <div className="space-y-2">
@@ -1576,7 +1576,7 @@ const Seguimiento = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -15 }}
                                 transition={{ duration: 0.25, ease: "easeOut" }}
-                                className="bg-white md:rounded-2xl p-12 min-h-60 flex flex-col items-center justify-center text-center"
+                                className="bg-white md:rounded-2xl p-12 w-full flex-1 flex flex-col items-center justify-center text-center"
                             >
                                 <div className="mx-auto w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
                                     <Search className="w-8 h-8 text-slate-300" />

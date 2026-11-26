@@ -33,9 +33,11 @@ app.use(cors({
     credentials: true
 }));
 
-// ✅ Google Identity Services Popup Fix
+// ✅ Google Identity Services Popup Fix & Iframe Embedding Permitted
 app.use((req, res, next) => {
     res.setHeader('Cross-Origin-Opener-Policy', 'unsafe-none');
+    // Permitir ser incrustado en iframes desde cualquier origen o SoftManager
+    res.removeHeader('X-Frame-Options');
     next();
 });
 

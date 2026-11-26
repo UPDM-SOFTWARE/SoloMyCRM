@@ -45,3 +45,9 @@ railway_variables.txt
 # Backups locales (con datos de clientes y credenciales)
 backup_*.json
 *.sql
+
+# Material de video (renders pesados)
+*.mp4
+*.webm
+promo-video/out
+promo-video/node_modules

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Users, UserPlus, Edit2, Power, Crown, Shield, X, Check, Loader2, RefreshCw, Trash2, Search, Download, AlertTriangle, Phone, Mail, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { Users, UserPlus, Edit2, Power, Crown, Shield, X, Check, Loader2, RefreshCw, Trash2, Search, Download, AlertTriangle, Phone, Mail, CheckCircle2, XCircle, AlertCircle, Copy } from 'lucide-react';
 import { getUser, getToken } from '../utils/authUtils';
 import API_URL from '../config/api';
 const normalizeText = (value) => String(value || '')
@@ -12,6 +12,28 @@ const inferRoleKey = (rol) => {
   if (normalized === 'vendedor') return 'vendedor';
   if (normalized === 'closer') return 'closer';
   return 'prospector';
+};
+
+const AVATAR_TONES = [
+  'bg-(--theme-100) text-(--theme-700)',
+  'bg-sky-100 text-sky-700',
+  'bg-emerald-100 text-emerald-700',
+  'bg-violet-100 text-violet-700',
+  'bg-amber-100 text-amber-700',
+  'bg-rose-100 text-rose-700',
+];
+
+const getMemberInitials = (name) => {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0]?.slice(0, 2) || '?').toUpperCase();
+};
+
+const getAvatarTone = (name) => {
+  const text = String(name || '');
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = text.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
 };
 
 const initialForm = { usuario: '', contraseña: '', nombre: '', email: '', telefono: '' };
@@ -52,6 +74,16 @@ export default function Equipo() {
   const [renameMode, setRenameMode] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [renameLoading, setRenameLoading] = useState(false);
+  const [copiedField, setCopiedField] = useState(null);
+
+  const handleCopyText = (key, value) => {
+    if (!value) return;
+    navigator.clipboard?.writeText(value);
+    setCopiedField(key);
+    setTimeout(() => {
+      setCopiedField((prev) => (prev === key ? null : prev));
+    }, 1400);
+  };
 
 
 
@@ -379,14 +411,14 @@ export default function Equipo() {
     <div className="md:bg-slate-50 md:p-6 bg-white -m-4 md:m-0 p-4 flex flex-col w-full min-h-screen pb-8 md:pb-6">
       <div className="max-w-[1600px] w-full mx-auto flex flex-col h-full">
         {!loading && !error && equipo && (
-          <div className="flex flex-col xl:flex-row xl:items-center gap-4 mb-6 shrink-0">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 shrink-0">
             {/* Title - Left Aligned */}
-            <div className="shrink-0 xl:flex-1 min-w-0">
-              <h1 className="text-xl md:text-2xl font-bold text-gray-900 leading-tight">
+            <div className="min-w-0">
+              <h1 className="text-xl md:text-2xl font-bold text-slate-900 leading-tight">
                 {renameMode ? (
                   <div className="flex items-center gap-2 mt-1">
                     <input
-                      className="bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-base font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-(--theme-500) transition-all"
+                      className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-base font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-(--theme-500) transition-all"
                       value={nuevoNombre}
                       onChange={e => setNuevoNombre(e.target.value)}
                       autoFocus
@@ -394,57 +426,65 @@ export default function Equipo() {
                     <button className="p-1.5 bg-(--theme-600) text-white rounded-lg hover:bg-(--theme-700) transition-all" onClick={handleRename} disabled={renameLoading}>
                       {renameLoading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                     </button>
-                    <button className="p-1.5 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-all" onClick={() => setRenameMode(false)}>
+                    <button className="p-1.5 bg-slate-100 text-slate-500 rounded-lg hover:bg-slate-200 transition-all" onClick={() => setRenameMode(false)}>
                       <X size={16} />
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <span>{equipo.nombre}</span>
                     {esOwner && (
                       <button
-                        className="p-1 text-gray-400 hover:text-(--theme-600) transition-colors"
+                        className="p-1 text-slate-400 hover:text-(--theme-600) transition-colors rounded-md hover:bg-slate-100"
                         onClick={() => setRenameMode(true)}
                         title="Renombrar equipo"
                       >
-                        <Edit2 size={16} />
+                        <Edit2 size={15} />
                       </button>
                     )}
                   </div>
                 )}
               </h1>
-              <p className="text-xs md:text-sm text-gray-500 mt-0.5 leading-snug">
+              <p className="text-xs md:text-sm text-slate-500 mt-0.5 leading-snug">
                 {esOwner ? 'Propietario del Equipo' : 'Miembro del Equipo'}
               </p>
             </div>
 
-            {/* Search - Centered */}
-            <div className="flex items-center justify-start xl:justify-center gap-2 w-full xl:w-auto xl:flex-none">
-              <div className="flex items-center bg-white border border-slate-200 rounded-lg h-9 shadow-sm shrink-0 w-full sm:w-[350px] overflow-visible relative">
-                <div className="relative flex-1 h-full min-w-[150px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder="Buscar miembros..."
-                    value={filters.busqueda}
-                    onChange={(e) => {
-                      setDraftFilters(p => ({ ...p, busqueda: e.target.value }));
-                      setFilters(p => ({ ...p, busqueda: e.target.value }));
+            {/* Search & Actions - Right Aligned */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+              <div className="flex items-center bg-white border border-slate-200 rounded-xl h-10 shadow-sm w-full sm:w-[280px] relative focus-within:border-(--theme-400) focus-within:ring-2 focus-within:ring-(--theme-100) transition-all">
+                <Search className="ml-3 w-4 h-4 text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Buscar miembro o correo..."
+                  value={filters.busqueda}
+                  onChange={(e) => {
+                    setDraftFilters(p => ({ ...p, busqueda: e.target.value }));
+                    setFilters(p => ({ ...p, busqueda: e.target.value }));
+                  }}
+                  className="w-full h-full px-2.5 bg-transparent outline-none text-xs font-medium text-slate-700 placeholder:text-slate-400 border-0 focus:ring-0"
+                />
+                {filters.busqueda && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftFilters(p => ({ ...p, busqueda: '' }));
+                      setFilters(p => ({ ...p, busqueda: '' }));
                     }}
-                    className="w-full h-full pl-9 pr-3 bg-transparent outline-none text-[11px] font-medium text-slate-700 placeholder:text-slate-400 focus:bg-slate-50 transition-colors border-0 focus:ring-0 rounded-lg"
-                  />
-                </div>
+                    className="mr-2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-100 transition-colors"
+                    title="Limpiar búsqueda"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
               </div>
-            </div>
 
-            {/* Actions - Right Aligned */}
-            <div className="flex items-center justify-start xl:justify-end gap-2 w-full xl:w-auto xl:flex-1 min-w-0 mt-2 xl:mt-0">
               {esOwner && (
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="flex w-full sm:w-auto justify-center items-center gap-2 px-3 py-2 md:px-4 md:py-2 bg-(--theme-600) text-white rounded-lg hover:bg-(--theme-700) transition-colors text-xs md:text-sm font-medium shadow-sm"
+                  className="flex justify-center items-center gap-2 px-4 h-10 bg-(--theme-600) text-white rounded-xl hover:bg-(--theme-700) transition-colors text-xs md:text-sm font-semibold shadow-sm shrink-0"
                 >
-                  <UserPlus className="w-4 h-4 md:w-5 md:h-5" />
+                  <UserPlus className="w-4 h-4" />
                   Agregar Miembro
                 </button>
               )}
@@ -477,94 +517,157 @@ export default function Equipo() {
                   <p className="text-gray-500 font-semibold">No se encontraron miembros</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {miembrosFiltrados.map(m => (
-                    <div
-                      key={m.id}
-                      className={`group relative p-5 bg-white border border-slate-200 rounded-xl transition-all shadow-sm hover:shadow-md ${!m.activo ? 'grayscale opacity-70' : ''}`}
-                    >
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-linear-to-br from-(--theme-50) to-(--theme-100) text-(--theme-600) flex items-center justify-center font-bold text-base border border-(--theme-200)">
-                            {m.nombre?.charAt(0)?.toUpperCase() || '?'}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-bold text-gray-900 truncate max-w-[120px]">{m.nombre}</h3>
-                              {String(m.id) === String(equipo.owner_id) && <Crown size={14} className="text-amber-500" />}
-                              <div title={m.googleLinked ? "Google Calendar Vinculado" : "Google Calendar No Vinculado"} className={`relative ${!m.googleLinked ? 'opacity-40 grayscale' : ''}`}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                                  <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.83z" fill="#FBBC05" />
-                                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
-                                </svg>
-                                {!m.googleLinked && (
-                                  <div className="absolute top-1/2 left-1/2 w-4 h-[1.5px] bg-red-500 -translate-x-1/2 -translate-y-1/2 -rotate-45"></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {miembrosFiltrados.map((m) => {
+                    const isMemberOwner = String(m.id) === String(equipo.owner_id);
+                    const isCurrentUser = String(m.id) === String(userAuth?.id);
+                    const showOwnerActions = esOwner && !isCurrentUser;
+
+                    return (
+                      <div
+                        key={m.id}
+                        className={`group relative flex flex-col justify-between h-full p-5 bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 transition-all duration-200 shadow-xs hover:shadow-md ${!m.activo ? 'grayscale opacity-70' : ''}`}
+                      >
+                        <div>
+                          {/* Card Header */}
+                          <div className="flex items-start justify-between gap-3 mb-4">
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className="relative shrink-0">
+                                <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm ${getAvatarTone(m.nombre)}`}>
+                                  {getMemberInitials(m.nombre)}
+                                </div>
+                                {isMemberOwner && (
+                                  <span
+                                    title="Propietario del equipo"
+                                    className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white border border-slate-200/80 flex items-center justify-center shadow-xs"
+                                  >
+                                    <Crown size={11} className="text-amber-500" />
+                                  </span>
                                 )}
                               </div>
+
+                              <div className="min-w-0 flex-1">
+                                <h3 className="font-bold text-slate-900 text-sm leading-snug truncate" title={m.nombre}>
+                                  {m.nombre}
+                                </h3>
+                                <p className="text-xs text-slate-400 font-medium truncate">@{m.usuario}</p>
+                              </div>
                             </div>
-                            <p className="text-xs text-gray-400 font-semibold">@{m.usuario}</p>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {isCurrentUser && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-(--theme-50) text-(--theme-600)">
+                                  Tú
+                                </span>
+                              )}
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                                  m.activo
+                                    ? 'bg-emerald-50 text-emerald-600'
+                                    : 'bg-rose-50 text-rose-600'
+                                }`}
+                              >
+                                {m.activo ? 'Activo' : 'Inactivo'}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Contact Info Box */}
+                          <div className="bg-slate-50/80 border border-slate-100 rounded-xl p-3 space-y-2 mb-4">
+                            <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Mail size={13} className="text-slate-400 shrink-0" />
+                                <span className="truncate font-medium">{m.email || 'Sin correo'}</span>
+                              </div>
+                              {m.email && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyText(`email-${m.id}`, m.email)}
+                                  className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-white transition-colors shrink-0 md:opacity-0 md:group-hover:opacity-100"
+                                  title="Copiar correo"
+                                >
+                                  {copiedField === `email-${m.id}` ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Phone size={13} className="text-slate-400 shrink-0" />
+                                <span className="truncate font-medium">{m.telefono || 'Sin teléfono'}</span>
+                              </div>
+                              {m.telefono && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyText(`tel-${m.id}`, m.telefono)}
+                                  className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-white transition-colors shrink-0 md:opacity-0 md:group-hover:opacity-100"
+                                  title="Copiar teléfono"
+                                >
+                                  {copiedField === `tel-${m.id}` ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <div className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tighter ${m.activo ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}>
-                          {m.activo ? 'ACTIVO' : 'INACTIVO'}
-                        </div>
-                      </div>
 
-                      <div className="space-y-2 mb-6 text-xs text-gray-500 font-medium">
-                        <div className="flex items-center gap-2 truncate">
-                          <Mail size={12} className="text-gray-400 shrink-0" />
-                          <span className="truncate">{m.email || 'No tiene correo'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 truncate">
-                          <Phone size={12} className="text-gray-400 shrink-0" />
-                          <span className="truncate">{m.telefono || 'No tiene teléfono'}</span>
-                        </div>
-                      </div>
+                        {/* Uniform Footer */}
+                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className={`shrink-0 ${!m.googleLinked ? 'opacity-40 grayscale' : ''}`}>
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                                <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.83z" fill="#FBBC05" />
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+                              </svg>
+                            </div>
+                            <span className={`text-[11px] font-medium truncate ${m.googleLinked ? 'text-slate-600' : 'text-slate-400'}`}>
+                              {m.googleLinked ? 'Calendar conectado' : 'Sin Calendar'}
+                            </span>
+                          </div>
 
-                      {esOwner && String(m.id) !== String(userAuth?.id) && (
-                        <div className="flex items-center gap-2 pt-4 border-t border-slate-100">
-                          <button
-                            className="flex-1 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-bold uppercase tracking-widest hover:bg-slate-100 transition-all flex items-center justify-center gap-1 border border-slate-200"
-                            onClick={() => openEditModal(m)}
-                          >
-                            <Edit2 size={12} /> EDITAR
-                          </button>
-                          {m.activo ? (
-                            <button
-                              className="p-2.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
-                              onClick={() => handleToggleMember(m)}
-                              title="Desactivar"
-                            >
-                              <Power size={14} />
-                            </button>
+                          {showOwnerActions ? (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                className="px-2.5 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-[11px] font-semibold hover:bg-slate-100 transition-colors flex items-center gap-1 border border-slate-200"
+                                onClick={() => openEditModal(m)}
+                              >
+                                <Edit2 size={12} /> Editar
+                              </button>
+                              {m.activo ? (
+                                <button
+                                  className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"
+                                  onClick={() => handleToggleMember(m)}
+                                  title="Desactivar"
+                                >
+                                  <Power size={14} />
+                                </button>
+                              ) : (
+                                <button
+                                  className="p-1.5 text-emerald-500 hover:bg-emerald-50 rounded-lg transition-colors"
+                                  onClick={() => handleReactivateMember(m)}
+                                  title="Reactivar"
+                                >
+                                  <Check size={14} />
+                                </button>
+                              )}
+                              <button
+                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                onClick={() => handleDeleteMember(m)}
+                                title="Eliminar"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
                           ) : (
-                            <button
-                              className="p-2.5 text-emerald-500 hover:bg-emerald-50 rounded-lg transition-all"
-                              onClick={() => handleReactivateMember(m)}
-                              title="Reactivar"
-                            >
-                              <Check size={14} />
-                            </button>
+                            <span className="text-[11px] font-medium text-slate-400 shrink-0">
+                              {isMemberOwner ? 'Propietario' : 'Miembro'}
+                            </span>
                           )}
-                          <button
-                            className="p-2.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100"
-                            onClick={() => handleDeleteMember(m)}
-                            title="Eliminar"
-                          >
-                            <Trash2 size={14} />
-                          </button>
                         </div>
-                      )}
-
-                      {String(m.id) === String(userAuth?.id) && (
-                        <div className="pt-4 border-t border-gray-50 text-center">
-                          <span className="text-[10px] font-bold text-(--theme-600) bg-(--theme-50) px-3 py-1 rounded-full border border-(--theme-100)">ESTE ERES TÚ</span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

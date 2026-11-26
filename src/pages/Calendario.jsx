@@ -2052,7 +2052,7 @@ const Calendario = () => {
                         {selectedDate >= new Date(new Date().setHours(0,0,0,0)) && (
                           <button 
                             onClick={() => setActiveTab('agendar')} 
-                            className="px-6 py-3 bg-(--theme-50) text-(--theme-600) hover:bg-(--theme-100) font-black text-xs rounded-xl transition-all border border-(--theme-100) hover:border-(--theme-200) flex items-center gap-2 uppercase tracking-widest shadow-sm hover:scale-105 active:scale-95"
+                            className="px-6 py-3 bg-(--theme-50) text-(--theme-600) hover:bg-(--theme-100) font-black text-xs rounded-xl transition-all flex items-center gap-2 uppercase tracking-widest shadow-sm hover:scale-105 active:scale-95"
                           >
                             <CalendarIcon className="w-4 h-4" /> Agendar cita
                           </button>

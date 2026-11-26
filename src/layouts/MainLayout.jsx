@@ -302,7 +302,7 @@ const MainLayout = () => {
                                 <GracePeriodBanner diasRestantes={diasGracia} />
                             )}
 
-                            <div id="main-scroll-container" className={`flex-1 flex flex-col scrollbar-hide ${isAjustesRoute || isDashboard ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+                            <div id="main-scroll-container" className={`flex-1 min-h-0 flex flex-col scrollbar-hide ${isAjustesRoute || isDashboard ? 'overflow-hidden' : 'overflow-y-auto'}`}>
                                 <Suspense fallback={<div className="flex-1 h-full"></div>}>
                                     <AnimatedOutlet context={{ planData, plan_activo: planData?.plan_activo }} />
                                 </Suspense>
