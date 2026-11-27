@@ -867,7 +867,7 @@ const Dashboard = () => {
                                                         navigate('/vendedor/oportunidades');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-200 rounded-xl p-5 transition-all duration-300 hover:border-gray-300 hover:-translate-y-0.5 cursor-pointer"
                                             >
                                                 <span className="text-4xl font-black text-gray-500 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
                                                     {topOportunidad ? formatMoney.format(getOppMonto(topOportunidad)) : '$0'}
@@ -893,7 +893,7 @@ const Dashboard = () => {
                                                         navigate('/vendedor/prospectos');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-200 rounded-xl p-5 transition-all duration-300 hover:border-gray-300 hover:-translate-y-0.5 cursor-pointer"
                                             >
                                                 <span className="text-4xl font-black text-gray-500 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
                                                     {sinContactar}
@@ -915,7 +915,7 @@ const Dashboard = () => {
                                                     setNewTask({ titulo: '', descripcion: '', prioridad: 'media' });
                                                     setShowTaskModal(true);
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-3 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-3 bg-white border-2 border-gray-200 rounded-xl p-5 transition-all duration-300 hover:border-gray-300 hover:-translate-y-0.5 cursor-pointer"
                                             >
                                                 <Plus strokeWidth={2.5} className="w-10 h-10 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
                                                 <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 group-hover:text-(--theme-700) transition-colors">
@@ -934,7 +934,7 @@ const Dashboard = () => {
                                                         navigate('/vendedor/calendario');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-2.5 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2.5 bg-white border-2 border-gray-200 rounded-xl p-5 transition-all duration-300 hover:border-gray-300 hover:-translate-y-0.5 cursor-pointer"
                                             >
                                                 <Calendar strokeWidth={2.2} className="w-10 h-10 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
                                                 <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 group-hover:text-(--theme-700) transition-colors">
@@ -955,7 +955,7 @@ const Dashboard = () => {
                                         </h3>
 
                                         <div className="flex-1 flex flex-col gap-3 min-h-0">
-                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5">
+                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border-2 border-gray-200 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-300 hover:-translate-y-0.5">
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
                                                     <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
@@ -979,7 +979,7 @@ const Dashboard = () => {
                                             <motion.button
                                                 layoutId="panel-tareas"
                                                 onClick={() => setHealthTab('tareas')}
-                                                className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5"
+                                                className="flex-1 justify-center bg-white border-2 border-gray-200 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-300 hover:-translate-y-0.5"
                                             >
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
@@ -1001,7 +1001,7 @@ const Dashboard = () => {
                                                 </div>
                                             </motion.button>
 
-                                            <button onClick={() => setHealthTab('acciones')} className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5">
+                                            <button onClick={() => setHealthTab('acciones')} className="flex-1 justify-center bg-white border-2 border-gray-200 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-300 hover:-translate-y-0.5">
                                                 <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
                                                     <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
                                                     <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />

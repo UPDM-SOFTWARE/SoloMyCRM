@@ -355,8 +355,8 @@ const Clientes = () => {
 
             // Recargar datos
             const lista = await cargarClientes();
-            if (prospectoSeleccionado && (prospectoSeleccionado.id === id || prospectoSeleccionado._id === id)) {
-                const updated = lista.find(c => (c.id || c._id) === id);
+            if (prospectoSeleccionado && String(prospectoSeleccionado.id || prospectoSeleccionado._id) === String(id)) {
+                const updated = lista.find(c => String(c.id || c._id) === String(id));
                 if (updated) setProspectoSeleccionado(updated);
             }
         } catch (error) {

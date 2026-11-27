@@ -684,14 +684,6 @@ export default function ProspectoDetalle({
                     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
                 `}</style>
             <div className="max-w-full mx-auto h-full flex flex-col gap-2">
-                {/* Botón regresar */}
-                <button
-                    onClick={onVolver}
-                    className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors font-medium mb-2 shrink-0"
-                >
-                    <ArrowLeft className="w-5 h-5" /> Regresar a la lista
-                </button>
-
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 flex-1 min-h-0 overflow-hidden">
                     {/* ===================== COLUMNA IZQUIERDA ===================== */}
                     <div className="lg:col-span-2 flex flex-col gap-4 overflow-y-auto hide-scrollbar pr-1">
@@ -702,7 +694,15 @@ export default function ProspectoDetalle({
                                 {/* Fila Superior: Nombre, Editar, Etapa e Interés */}
                                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
                                     <div className="flex flex-col gap-2">
-                                        <div className="flex items-center gap-3 flex-wrap">
+                                        <div className="flex items-center gap-2.5 flex-wrap">
+                                            <button
+                                                onClick={onVolver}
+                                                className="p-1 -ml-1 text-slate-400 hover:text-gray-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0 cursor-pointer"
+                                                title="Regresar a la lista"
+                                                aria-label="Regresar a la lista"
+                                            >
+                                                <ArrowLeft className="w-5.5 h-5.5" strokeWidth={2.5} />
+                                            </button>
                                             <h1 className="text-2xl font-bold text-gray-900 leading-tight">
                                                 {prospectoSeleccionado.nombres} {prospectoSeleccionado.apellidoPaterno}
                                             </h1>
@@ -794,68 +794,224 @@ export default function ProspectoDetalle({
                                 </div>
 
                                 {/* Grid de Información de Contacto (Responsive) */}
-                                {(telefonosContacto.length > 0 || tieneCorreo || prospectoSeleccionado.ubicacion || prospectoSeleccionado.sitioWeb || prospectoSeleccionado.fuente || prospectoSeleccionado.origen) && (
-                                    <div className="pt-2">
-                                        {/* =========== VERSIÓN ESCRITORIO (Original sin cambios) =========== */}
-                                        <div className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-slate-100">
-                                            {/* Teléfonos */}
-                                            {telefonosContacto.length > 0 && (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
-                                                        <Phone className="w-3.5 h-3.5" />
+                                <div className="pt-2">
+                                    {/* =========== VERSIÓN ESCRITORIO =========== */}
+                                    <div className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-slate-100">
+                                        {/* Teléfonos */}
+                                        <div
+                                            onClick={telefonosContacto.length === 0 ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                            className={`flex items-center gap-2 ${telefonosContacto.length === 0 ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                                            title={telefonosContacto.length === 0 ? 'Agregar teléfono' : undefined}
+                                        >
+                                            <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
+                                                <Phone className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="flex flex-col overflow-hidden">
+                                                <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Teléfono</span>
+                                                {telefonosContacto.length > 0 ? (
+                                                    <div className="flex flex-wrap text-xs font-bold text-slate-700 truncate">
+                                                        {telefonosContacto.slice(0, 1).map((tel, idx) => (
+                                                            <span key={idx} className="truncate">{tel}</span>
+                                                        ))}
+                                                        {telefonosContacto.length > 1 && (
+                                                            <span className="ml-1 text-slate-400 text-[10px]">...</span>
+                                                        )}
                                                     </div>
-                                                    <div className="flex flex-col overflow-hidden">
-                                                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Teléfono</span>
-                                                        <div className="flex flex-wrap text-xs font-bold text-slate-700 truncate">
+                                                ) : (
+                                                    <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Correo */}
+                                        <div
+                                            onClick={!tieneCorreo ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                            className={`flex items-center gap-2 ${!tieneCorreo ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                                            title={!tieneCorreo ? 'Agregar correo' : undefined}
+                                        >
+                                            <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
+                                                <Mail className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="flex flex-col overflow-hidden">
+                                                <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Correo</span>
+                                                {tieneCorreo ? (
+                                                    <span className="text-xs font-bold text-slate-700 truncate" title={correoContacto}>
+                                                        {correoContacto}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Ubicación */}
+                                        <div
+                                            onClick={!prospectoSeleccionado.ubicacion ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                            className={`flex items-center gap-2 ${!prospectoSeleccionado.ubicacion ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                                            title={!prospectoSeleccionado.ubicacion ? 'Agregar ubicación' : undefined}
+                                        >
+                                            <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
+                                                <MapPin className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="flex flex-col overflow-hidden">
+                                                <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Ubicación</span>
+                                                {prospectoSeleccionado.ubicacion ? (
+                                                    <span className="text-xs font-bold text-slate-700 truncate">
+                                                        {prospectoSeleccionado.ubicacion}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Sitio Web */}
+                                        <div
+                                            onClick={!prospectoSeleccionado.sitioWeb ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                            className={`flex items-center gap-2 ${!prospectoSeleccionado.sitioWeb ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                                            title={!prospectoSeleccionado.sitioWeb ? 'Agregar sitio web' : undefined}
+                                        >
+                                            <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
+                                                <Globe className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0 flex flex-col overflow-hidden">
+                                                <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Web</span>
+                                                {prospectoSeleccionado.sitioWeb ? (
+                                                    <a
+                                                        href={prospectoSeleccionado.sitioWeb.startsWith('http') ? prospectoSeleccionado.sitioWeb : `https://${prospectoSeleccionado.sitioWeb}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-xs font-bold text-(--theme-600) hover:underline truncate"
+                                                    >
+                                                        {prospectoSeleccionado.sitioWeb.replace(/^https?:\/\//, '')}
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Origen / Fuente */}
+                                        {(prospectoSeleccionado.fuente || prospectoSeleccionado.origen) && (
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-6 h-7 flex items-center justify-center text-slate-400 shrink-0">
+                                                    <Target className="w-3.5 h-3.5" />
+                                                </div>
+                                                <div className="flex flex-col overflow-hidden">
+                                                    <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Origen</span>
+                                                    <span className="text-xs font-bold text-slate-700 truncate">
+                                                        {prospectoSeleccionado.fuente || prospectoSeleccionado.origen}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Botones de acción — siempre al final derecho */}
+                                        <div className="ml-auto flex items-center gap-2 shrink-0">
+                                            <PlantillasMensajesModal contacto={prospectoSeleccionado} scope="prospecto" />
+
+                                            <a
+                                                href={tieneWhatsApp ? `https://wa.me/${telefonoWhatsApp.replace(/\D/g, '')}` : undefined}
+                                                target={tieneWhatsApp ? '_blank' : undefined}
+                                                rel={tieneWhatsApp ? 'noopener noreferrer' : undefined}
+                                                aria-disabled={!tieneWhatsApp}
+                                                onClick={!tieneWhatsApp ? (e) => e.preventDefault() : undefined}
+                                                className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-all ${tieneWhatsApp ? 'bg-green-50 text-green-600 hover:bg-green-100 hover:scale-105' : 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-60'}`}
+                                                title={tieneWhatsApp ? 'Mensaje por WhatsApp' : 'No hay teléfono para WhatsApp'}
+                                            >
+                                                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
+                                            </a>
+                                            <a
+                                                href={tieneCorreo ? `mailto:${correoContacto}` : undefined}
+                                                aria-disabled={!tieneCorreo}
+                                                onClick={!tieneCorreo ? (e) => e.preventDefault() : undefined}
+                                                className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-all ${tieneCorreo ? 'bg-slate-50 hover:bg-slate-100 hover:scale-105' : 'bg-slate-100 cursor-not-allowed opacity-60'}`}
+                                                title={tieneCorreo ? 'Enviar correo por Gmail' : 'No hay correo para Gmail'}
+                                            >
+                                                <img src={GmailIcon} alt="Gmail" className={`w-4 h-4 object-contain ${tieneCorreo ? '' : 'grayscale opacity-60'}`} />
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    {/* =========== VERSIÓN CELULAR (Con diseño especial) =========== */}
+                                    <div className="lg:hidden mt-3">
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {/* Teléfonos */}
+                                            <div
+                                                onClick={telefonosContacto.length === 0 ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                                className={`flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100 ${telefonosContacto.length === 0 ? 'cursor-pointer' : ''}`}
+                                            >
+                                                <div className={`w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md shrink-0 ${telefonosContacto.length > 0 ? 'text-(--theme-600)' : 'text-slate-300'}`}>
+                                                    <Phone className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Teléfono</span>
+                                                    {telefonosContacto.length > 0 ? (
+                                                        <span className="text-xs font-bold text-slate-700 truncate">
                                                             {telefonosContacto.slice(0, 1).map((tel, idx) => (
                                                                 <span key={idx} className="truncate">{tel}</span>
                                                             ))}
                                                             {telefonosContacto.length > 1 && (
                                                                 <span className="ml-1 text-slate-400 text-[10px]">...</span>
                                                             )}
-                                                        </div>
-                                                    </div>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                    )}
                                                 </div>
-                                            )}
+                                            </div>
 
                                             {/* Correo */}
-                                            {tieneCorreo && (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
-                                                        <Mail className="w-3.5 h-3.5" />
-                                                    </div>
-                                                    <div className="flex flex-col overflow-hidden">
-                                                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Correo</span>
+                                            <div
+                                                onClick={!tieneCorreo ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                                className={`flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100 ${!tieneCorreo ? 'cursor-pointer' : ''}`}
+                                            >
+                                                <div className={`w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md shrink-0 ${tieneCorreo ? 'text-(--theme-600)' : 'text-slate-300'}`}>
+                                                    <Mail className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Correo</span>
+                                                    {tieneCorreo ? (
                                                         <span className="text-xs font-bold text-slate-700 truncate" title={correoContacto}>
                                                             {correoContacto}
                                                         </span>
-                                                    </div>
+                                                    ) : (
+                                                        <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                    )}
                                                 </div>
-                                            )}
+                                            </div>
 
                                             {/* Ubicación */}
-                                            {prospectoSeleccionado.ubicacion && (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
-                                                        <MapPin className="w-3.5 h-3.5" />
-                                                    </div>
-                                                    <div className="flex flex-col overflow-hidden">
-                                                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Ubicación</span>
-                                                        <span className="text-xs font-bold text-slate-700 truncate">
+                                            <div
+                                                onClick={!prospectoSeleccionado.ubicacion ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                                className={`flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100 ${!prospectoSeleccionado.ubicacion ? 'cursor-pointer' : ''}`}
+                                            >
+                                                <div className={`w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md shrink-0 ${prospectoSeleccionado.ubicacion ? 'text-(--theme-600)' : 'text-slate-300'}`}>
+                                                    <MapPin className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Ubicación</span>
+                                                    {prospectoSeleccionado.ubicacion ? (
+                                                        <span className="text-xs font-bold text-slate-700 truncate" title={prospectoSeleccionado.ubicacion}>
                                                             {prospectoSeleccionado.ubicacion}
                                                         </span>
-                                                    </div>
+                                                    ) : (
+                                                        <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                    )}
                                                 </div>
-                                            )}
+                                            </div>
 
                                             {/* Sitio Web */}
-                                            {prospectoSeleccionado.sitioWeb && (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-7 h-7 flex items-center justify-center bg-slate-50 rounded-lg text-slate-400 shrink-0">
-                                                        <Globe className="w-3.5 h-3.5" />
-                                                    </div>
-                                                    <div className="min-w-0 flex flex-col overflow-hidden">
-                                                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Web</span>
+                                            <div
+                                                onClick={!prospectoSeleccionado.sitioWeb ? () => abrirModalEditar(prospectoSeleccionado) : undefined}
+                                                className={`flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100 ${!prospectoSeleccionado.sitioWeb ? 'cursor-pointer' : ''}`}
+                                            >
+                                                <div className={`w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md shrink-0 ${prospectoSeleccionado.sitioWeb ? 'text-(--theme-600)' : 'text-slate-300'}`}>
+                                                    <Globe className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Sitio Web</span>
+                                                    {prospectoSeleccionado.sitioWeb ? (
                                                         <a
                                                             href={prospectoSeleccionado.sitioWeb.startsWith('http') ? prospectoSeleccionado.sitioWeb : `https://${prospectoSeleccionado.sitioWeb}`}
                                                             target="_blank"
@@ -864,168 +1020,54 @@ export default function ProspectoDetalle({
                                                         >
                                                             {prospectoSeleccionado.sitioWeb.replace(/^https?:\/\//, '')}
                                                         </a>
-                                                    </div>
+                                                    ) : (
+                                                        <span className="text-xs font-medium text-slate-300 italic">Sin dato</span>
+                                                    )}
                                                 </div>
-                                            )}
+                                            </div>
 
                                             {/* Origen / Fuente */}
                                             {(prospectoSeleccionado.fuente || prospectoSeleccionado.origen) && (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-6 h-7 flex items-center justify-center text-slate-400 shrink-0">
-                                                        <Target className="w-3.5 h-3.5" />
+                                                <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                                    <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-slate-500 shrink-0">
+                                                        <Target className="w-4 h-4" />
                                                     </div>
-                                                    <div className="flex flex-col overflow-hidden">
-                                                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 leading-none mb-0.5">Origen</span>
+                                                    <div className="flex flex-col min-w-0">
+                                                        <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Origen</span>
                                                         <span className="text-xs font-bold text-slate-700 truncate">
                                                             {prospectoSeleccionado.fuente || prospectoSeleccionado.origen}
                                                         </span>
                                                     </div>
                                                 </div>
                                             )}
-
-                                            {/* Botones de acción — siempre al final derecho */}
-                                            <div className="ml-auto flex items-center gap-2 shrink-0">
-                                                <PlantillasMensajesModal contacto={prospectoSeleccionado} scope="prospecto" />
-
-                                                <a
-                                                    href={tieneWhatsApp ? `https://wa.me/${telefonoWhatsApp.replace(/\D/g, '')}` : undefined}
-                                                    target={tieneWhatsApp ? '_blank' : undefined}
-                                                    rel={tieneWhatsApp ? 'noopener noreferrer' : undefined}
-                                                    aria-disabled={!tieneWhatsApp}
-                                                    onClick={!tieneWhatsApp ? (e) => e.preventDefault() : undefined}
-                                                    className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-all ${tieneWhatsApp ? 'bg-green-50 text-green-600 hover:bg-green-100 hover:scale-105' : 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-60'}`}
-                                                    title={tieneWhatsApp ? 'Mensaje por WhatsApp' : 'No hay teléfono para WhatsApp'}
-                                                >
-                                                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
-                                                </a>
-                                                <a
-                                                    href={tieneCorreo ? `mailto:${correoContacto}` : undefined}
-                                                    aria-disabled={!tieneCorreo}
-                                                    onClick={!tieneCorreo ? (e) => e.preventDefault() : undefined}
-                                                    className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-all ${tieneCorreo ? 'bg-slate-50 hover:bg-slate-100 hover:scale-105' : 'bg-slate-100 cursor-not-allowed opacity-60'}`}
-                                                    title={tieneCorreo ? 'Enviar correo por Gmail' : 'No hay correo para Gmail'}
-                                                >
-                                                    <img src={GmailIcon} alt="Gmail" className={`w-4 h-4 object-contain ${tieneCorreo ? '' : 'grayscale opacity-60'}`} />
-                                                </a>
-                                            </div>
                                         </div>
 
-                                        {/* =========== VERSIÓN CELULAR (Con diseño especial) =========== */}
-                                        <div className="lg:hidden mt-3">
-                                            <div className="grid grid-cols-2 gap-2">
-                                                {/* Teléfonos */}
-                                                {telefonosContacto.length > 0 && (
-                                                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                                        <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-(--theme-600) shrink-0">
-                                                            <Phone className="w-4 h-4" />
-                                                        </div>
-                                                        <div className="flex flex-col min-w-0">
-                                                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Teléfono</span>
-                                                            <span className="text-xs font-bold text-slate-700 truncate">
-                                                                {telefonosContacto.slice(0, 1).map((tel, idx) => (
-                                                                    <span key={idx} className="truncate">{tel}</span>
-                                                                ))}
-                                                                {telefonosContacto.length > 1 && (
-                                                                    <span className="ml-1 text-slate-400 text-[10px]">...</span>
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Correo */}
-                                                {tieneCorreo && (
-                                                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                                        <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-(--theme-600) shrink-0">
-                                                            <Mail className="w-4 h-4" />
-                                                        </div>
-                                                        <div className="flex flex-col min-w-0">
-                                                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Correo</span>
-                                                            <span className="text-xs font-bold text-slate-700 truncate" title={correoContacto}>
-                                                                {correoContacto}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Ubicación */}
-                                                {prospectoSeleccionado.ubicacion && (
-                                                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                                        <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-(--theme-600) shrink-0">
-                                                            <MapPin className="w-4 h-4" />
-                                                        </div>
-                                                        <div className="flex flex-col min-w-0">
-                                                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Ubicación</span>
-                                                            <span className="text-xs font-bold text-slate-700 truncate" title={prospectoSeleccionado.ubicacion}>
-                                                                {prospectoSeleccionado.ubicacion}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Sitio Web */}
-                                                {prospectoSeleccionado.sitioWeb && (
-                                                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                                        <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-(--theme-600) shrink-0">
-                                                            <Globe className="w-4 h-4" />
-                                                        </div>
-                                                        <div className="flex flex-col min-w-0">
-                                                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Sitio Web</span>
-                                                            <a
-                                                                href={prospectoSeleccionado.sitioWeb.startsWith('http') ? prospectoSeleccionado.sitioWeb : `https://${prospectoSeleccionado.sitioWeb}`}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="text-xs font-bold text-(--theme-600) hover:underline truncate"
-                                                            >
-                                                                {prospectoSeleccionado.sitioWeb.replace(/^https?:\/\//, '')}
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                                
-                                                {/* Origen / Fuente */}
-                                                {(prospectoSeleccionado.fuente || prospectoSeleccionado.origen) && (
-                                                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                                        <div className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border border-slate-100 rounded-md text-slate-500 shrink-0">
-                                                            <Target className="w-4 h-4" />
-                                                        </div>
-                                                        <div className="flex flex-col min-w-0">
-                                                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none mb-1">Origen</span>
-                                                            <span className="text-xs font-bold text-slate-700 truncate">
-                                                                {prospectoSeleccionado.fuente || prospectoSeleccionado.origen}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            {/* Botones de acción rápida - Móvil */}
-                                            <div className="flex items-center justify-end gap-2.5 mt-2 pt-2 border-t border-slate-100">
-                                                <PlantillasMensajesModal contacto={prospectoSeleccionado} scope="prospecto" />
-                                                <a
-                                                    href={tieneWhatsApp ? `https://wa.me/${telefonoWhatsApp.replace(/\D/g, '')}` : undefined}
-                                                    target={tieneWhatsApp ? '_blank' : undefined}
-                                                    rel={tieneWhatsApp ? 'noopener noreferrer' : undefined}
-                                                    aria-disabled={!tieneWhatsApp}
-                                                    onClick={!tieneWhatsApp ? (e) => e.preventDefault() : undefined}
-                                                    className={`h-10 w-10 inline-flex items-center justify-center rounded-lg transition-all shadow-sm border ${tieneWhatsApp ? 'bg-green-50 hover:bg-green-100 border-green-200 hover:scale-105' : 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'}`}
-                                                    title={tieneWhatsApp ? 'Mensaje por WhatsApp' : 'No hay teléfono para WhatsApp'}
-                                                >
-                                                    <svg viewBox="0 0 24 24" className={`w-5 h-5 ${tieneWhatsApp ? 'fill-green-600' : 'fill-slate-400'}`}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
-                                                </a>
-                                                <a
-                                                    href={tieneCorreo ? `mailto:${correoContacto}` : undefined}
-                                                    aria-disabled={!tieneCorreo}
-                                                    onClick={!tieneCorreo ? (e) => e.preventDefault() : undefined}
-                                                    className={`h-10 w-10 inline-flex items-center justify-center rounded-lg transition-all shadow-sm border ${tieneCorreo ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:scale-105' : 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'}`}
-                                                    title={tieneCorreo ? 'Enviar correo por Gmail' : 'No hay correo para Gmail'}
-                                                >
-                                                    <img src={GmailIcon} alt="Gmail" className={`w-5 h-5 object-contain ${tieneCorreo ? '' : 'grayscale opacity-60'}`} />
-                                                </a>
-                                            </div>
+                                        {/* Botones de acción rápida - Móvil */}
+                                        <div className="flex items-center justify-end gap-2.5 mt-2 pt-2 border-t border-slate-100">
+                                            <PlantillasMensajesModal contacto={prospectoSeleccionado} scope="prospecto" />
+                                            <a
+                                                href={tieneWhatsApp ? `https://wa.me/${telefonoWhatsApp.replace(/\D/g, '')}` : undefined}
+                                                target={tieneWhatsApp ? '_blank' : undefined}
+                                                rel={tieneWhatsApp ? 'noopener noreferrer' : undefined}
+                                                aria-disabled={!tieneWhatsApp}
+                                                onClick={!tieneWhatsApp ? (e) => e.preventDefault() : undefined}
+                                                className={`h-10 w-10 inline-flex items-center justify-center rounded-lg transition-all shadow-sm border ${tieneWhatsApp ? 'bg-green-50 hover:bg-green-100 border-green-200 hover:scale-105' : 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'}`}
+                                                title={tieneWhatsApp ? 'Mensaje por WhatsApp' : 'No hay teléfono para WhatsApp'}
+                                            >
+                                                <svg viewBox="0 0 24 24" className={`w-5 h-5 ${tieneWhatsApp ? 'fill-green-600' : 'fill-slate-400'}`}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
+                                            </a>
+                                            <a
+                                                href={tieneCorreo ? `mailto:${correoContacto}` : undefined}
+                                                aria-disabled={!tieneCorreo}
+                                                onClick={!tieneCorreo ? (e) => e.preventDefault() : undefined}
+                                                className={`h-10 w-10 inline-flex items-center justify-center rounded-lg transition-all shadow-sm border ${tieneCorreo ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:scale-105' : 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'}`}
+                                                title={tieneCorreo ? 'Enviar correo por Gmail' : 'No hay correo para Gmail'}
+                                            >
+                                                <img src={GmailIcon} alt="Gmail" className={`w-5 h-5 object-contain ${tieneCorreo ? '' : 'grayscale opacity-60'}`} />
+                                            </a>
                                         </div>
                                     </div>
-                                )}
+                                </div>
                             </div>
                         </div>
 
