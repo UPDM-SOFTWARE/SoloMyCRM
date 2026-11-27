@@ -697,7 +697,7 @@ export default function ProspectoDetalle({
                     <div className="lg:col-span-2 flex flex-col gap-4 overflow-y-auto hide-scrollbar pr-1">
 
                         {/* Cabecera + Estrellas + Datos de contacto (Rediseño 3 - Más Compacto) */}
-                        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:px-6 shadow-sm shrink-0">
+                        <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 sm:px-6 shrink-0">
                             <div className="flex flex-col gap-3">
                                 {/* Fila Superior: Nombre, Editar, Etapa e Interés */}
                                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
@@ -1032,7 +1032,7 @@ export default function ProspectoDetalle({
                         {/* Estadísticas de Seguimiento */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {/* Cuadro 1: Antigüedad */}
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm flex flex-col justify-center">
+                            <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 text-center flex flex-col justify-center">
                                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Antigüedad</p>
                                 <p className="text-2xl font-black text-(--theme-600)">
                                     {prospectoSeleccionado.fechaRegistro || prospectoSeleccionado.createdAt
@@ -1047,7 +1047,7 @@ export default function ProspectoDetalle({
                             </div>
 
                             {/* Cuadro 2: Llamadas (Contestadas / No contestadas) */}
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm flex flex-col justify-center">
+                            <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 text-center flex flex-col justify-center">
                                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Llamadas</p>
                                 <div className="flex items-center justify-center gap-1">
                                     <span className="text-2xl font-black text-(--theme-500)" title="Contestadas">{llamadasExitosas}</span>
@@ -1058,7 +1058,7 @@ export default function ProspectoDetalle({
                             </div>
 
                             {/* Cuadro 3: Reuniones Realizadas */}
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm flex flex-col justify-center">
+                            <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 text-center flex flex-col justify-center">
                                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Reuniones</p>
                                 <p className="text-3xl font-black text-(--theme-500)">
                                     {actividadesContext.filter(a => a.tipo === 'cita' && a.resultado === 'exitoso').length}
@@ -1067,7 +1067,7 @@ export default function ProspectoDetalle({
                             </div>
 
                             {/* Cuadro 4: Valor del Prospecto (Automático desde Oportunidades) */}
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm flex flex-col justify-center relative min-h-[100px] overflow-hidden group">
+                            <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 text-center flex flex-col justify-center relative min-h-[100px] overflow-hidden group">
                                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Valor del Prospecto</p>
 
                                 <div className="flex items-center justify-center gap-1 w-full">
@@ -1108,7 +1108,7 @@ export default function ProspectoDetalle({
                                 {/* Registrar Llamada */}
                                 <button
                                     onClick={() => setLlamadaFlow({ paso: 'contesto', contesto: null, fechaProxima: '', notas: '' })}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm text-center leading-tight"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm text-center leading-tight"
                                 >
                                     <Phone className="w-6 h-6 text-(--theme-500)" />
                                     Registrar Llamada
@@ -1116,7 +1116,7 @@ export default function ProspectoDetalle({
                                 {/* Recordatorio de llamada */}
                                 <button
                                     onClick={abrirNuevoRecordatorio}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm"
                                 >
                                     <Clock className="w-6 h-6 text-(--theme-500)" />
                                     Crear Recordatorio
@@ -1130,7 +1130,7 @@ export default function ProspectoDetalle({
                                             fromCall: true
                                         }
                                     })}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm text-center leading-tight"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm text-center leading-tight"
                                 >
                                     <Calendar className="w-6 h-6" />
                                     Agendar Reunión
@@ -1138,7 +1138,7 @@ export default function ProspectoDetalle({
                             </div>
 
                             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2 shadow-sm relative max-h-[280px]">
+                                <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-3 flex flex-col gap-2 relative max-h-[280px]">
                                     <div className="flex items-center gap-2 shrink-0">
                                         <Bell className="w-3.5 h-3.5 text-(--theme-500)" />
                                         <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Recordatorios</p>
@@ -1251,7 +1251,7 @@ export default function ProspectoDetalle({
                                 </div>
 
                                 {/* ========= CUADRO DE NOTAS EDITABLE ========= */}
-                                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col h-full">
+                                <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 flex flex-col h-full">
                                     <div className="flex items-center justify-between">
                                         <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Notas del Prospecto</p>
                                         <button
@@ -1275,7 +1275,7 @@ export default function ProspectoDetalle({
                             {/* ==================== MÓDULOS / SECCIONES PERSONALIZADAS ==================== */}
                             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
                                 {customSections.map(seccion => (
-                                    <div key={seccion.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm group flex flex-col h-full min-h-[140px]">
+                                    <div key={seccion.id} className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 group flex flex-col h-full min-h-[140px]">
                                         <div className="flex justify-between items-start mb-3">
                                             <div className="flex items-center gap-2 flex-1 group/title relative">
                                                 <input
@@ -1367,10 +1367,21 @@ export default function ProspectoDetalle({
                                     clienteId={pid} 
                                     esProspecto={true}
                                     containerClassName="xl:col-span-2"
-                                    onOportunidadesChange={(opps) => {
-                                        const sum = opps.filter(o => o.estado !== 'perdida' && o.etapa !== 'perdida').reduce((acc, o) => acc + (Number(o.monto) || 0), 0);
+                                    onOportunidadesChange={(opps, isMutation) => {
+                                        // Si no hay oportunidades y es solo carga inicial, no sobreescribir el valor manual
+                                        if (opps.length === 0 && !isMutation) return;
+
+                                        const sum = opps
+                                            .filter(o => {
+                                                const e = (o.etapa || '').toLowerCase();
+                                                const est = (o.estado || '').toLowerCase();
+                                                const isPerdida = e === 'perdida' || e === 'perdido' || est === 'perdida' || est === 'perdido';
+                                                const isGanada = e === 'ganada' || e === 'venta_ganada' || est === 'ganada' || est === 'venta_ganada';
+                                                return !isPerdida && !isGanada;
+                                            })
+                                            .reduce((acc, o) => acc + (Number(o.monto) || 0), 0);
                                         const sumStr = sum.toString();
-                                        if (valorProspecto !== sumStr) {
+                                        if (Number(valorProspecto || 0) !== sum) {
                                             setValorProspecto(sumStr);
                                             handleGuardarMetricaPersonalizada(sumStr, monedaSeleccionada);
                                         }
@@ -1404,7 +1415,7 @@ export default function ProspectoDetalle({
                         onClick={() => setDrawerHistorialAbierto(false)}
                     />
 
-                    <div className={`fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto transition-transform duration-300 ease-out transform ${drawerHistorialAbierto ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'} lg:transform-none bg-white lg:bg-white border-t lg:border-t-0 lg:border lg:border-slate-200 rounded-t-2xl lg:rounded-xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] lg:shadow-sm flex flex-col overflow-hidden h-[88vh] lg:h-full min-h-0`}>
+                    <div className={`fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto transition-transform duration-300 ease-out transform ${drawerHistorialAbierto ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'} lg:transform-none bg-white lg:bg-white border-t lg:border-[1.75px] lg:border-slate-300 rounded-t-2xl lg:rounded-xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] lg:shadow-none flex flex-col overflow-hidden h-[88vh] lg:h-full min-h-0`}>
                         {/* Pequeña barra tirador en móvil */}
                         <div className="w-full flex justify-center py-2 lg:hidden" onTouchMove={(e) => {
                             // Touch prevent o close on swipe (opcional, por ahora solo visual)

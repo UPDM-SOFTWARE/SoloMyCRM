@@ -452,7 +452,7 @@ export default function Equipo() {
 
             {/* Search & Actions - Right Aligned */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-              <div className="flex items-center bg-white border border-slate-200 rounded-xl h-10 shadow-sm w-full sm:w-[280px] relative focus-within:border-(--theme-400) focus-within:ring-2 focus-within:ring-(--theme-100) transition-all">
+              <div className="flex items-center bg-white border-[1.75px] border-slate-300 rounded-xl h-10 w-full sm:w-[280px] relative focus-within:border-(--theme-400) focus-within:ring-2 focus-within:ring-(--theme-100) transition-all">
                 <Search className="ml-3 w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   type="text"
@@ -512,7 +512,7 @@ export default function Equipo() {
             <div className="flex-1 flex flex-col">
 
               {miembrosFiltrados.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                <div className="flex-1 flex flex-col items-center justify-center py-20 bg-gray-50 rounded-xl border-[1.75px] border-dashed border-slate-300">
                   <Users size={48} className="text-gray-300 mb-4" />
                   <p className="text-gray-500 font-semibold">No se encontraron miembros</p>
                 </div>
@@ -526,7 +526,7 @@ export default function Equipo() {
                     return (
                       <div
                         key={m.id}
-                        className={`group relative flex flex-col justify-between h-full p-5 bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 transition-all duration-200 shadow-xs hover:shadow-md ${!m.activo ? 'grayscale opacity-70' : ''}`}
+                        className={`group relative flex flex-col justify-between h-full p-5 bg-white rounded-2xl border-[1.75px] border-slate-300 hover:border-slate-400 transition-all duration-200 ${!m.activo ? 'grayscale opacity-70' : ''}`}
                       >
                         <div>
                           {/* Card Header */}
@@ -573,7 +573,7 @@ export default function Equipo() {
                           </div>
 
                           {/* Contact Info Box */}
-                          <div className="bg-slate-50/80 border border-slate-100 rounded-xl p-3 space-y-2 mb-4">
+                          <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2 mb-4">
                             <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
                               <div className="flex items-center gap-2 min-w-0">
                                 <Mail size={13} className="text-slate-400 shrink-0" />
@@ -611,7 +611,7 @@ export default function Equipo() {
                         </div>
 
                         {/* Uniform Footer */}
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <div className={`shrink-0 ${!m.googleLinked ? 'opacity-40 grayscale' : ''}`}>
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

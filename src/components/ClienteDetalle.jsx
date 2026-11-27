@@ -823,7 +823,7 @@ export default function ClienteDetalle({
                     <div className="lg:col-span-2 flex flex-col gap-4 overflow-y-auto hide-scrollbar pr-1">
 
                         {/* Cabecera + Estrellas + Datos de contacto (Rediseño 3 - Más Compacto) */}
-                        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:px-6 shadow-sm shrink-0 relative overflow-hidden">
+                        <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 sm:px-6 shrink-0 relative overflow-hidden">
                             <div className="flex flex-col gap-3">
                                 {/* Fila Superior: Nombre, Editar, Etapa e Interés */}
                                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
@@ -1105,7 +1105,7 @@ export default function ClienteDetalle({
                                 {/* Registrar Llamada */}
                                 <button
                                     onClick={() => setLlamadaFlow({ paso: 'contesto' })}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm text-center leading-tight"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm text-center leading-tight"
                                 >
                                     <Phone className="w-6 h-6 text-(--theme-500)" />
                                     Registrar Llamada
@@ -1114,7 +1114,7 @@ export default function ClienteDetalle({
                                 {/* Registrar Venta */}
                                 <button
                                     onClick={manejarRegistrarVenta}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-4 text-gray-700 hover:text-emerald-600 transition-all shadow-sm font-bold text-sm text-center leading-tight"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-emerald-500 rounded-xl p-4 text-gray-700 hover:text-emerald-600 transition-all font-bold text-sm text-center leading-tight"
                                 >
                                     <TrendingUp className="w-6 h-6 text-emerald-500" />
                                     Registrar Venta
@@ -1123,7 +1123,7 @@ export default function ClienteDetalle({
                                 {/* Recordatorio de llamada */}
                                 <button
                                     onClick={abrirNuevoRecordatorio}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm"
                                 >
                                     <Clock className="w-6 h-6 text-(--theme-500)" />
                                     Crear Recordatorio
@@ -1131,7 +1131,7 @@ export default function ClienteDetalle({
                                 {/* Agendar reunión */}
                                 <button
                                     onClick={() => navigate(`/${calendarRolePath}/calendario`, { state: { prospecto: ClienteSeleccionado, Cliente: ClienteSeleccionado, cliente: ClienteSeleccionado } })}
-                                    className="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all shadow-sm font-bold text-sm text-center leading-tight"
+                                    className="flex flex-col items-center justify-center gap-2 bg-white border-[1.75px] border-slate-300 hover:border-(--theme-500) rounded-xl p-4 text-gray-700 hover:text-(--theme-600) transition-all font-bold text-sm text-center leading-tight"
                                 >
                                     <Calendar className="w-6 h-6" />
                                     Agendar Reunión
@@ -1152,7 +1152,7 @@ export default function ClienteDetalle({
                                 fixedCardHeightClass="h-[240px]"
                             >
                                 {/* Slot 1: Notas del Cliente */}
-                                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col h-[240px]">
+                                <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-4 flex flex-col h-[240px]">
                                     <div className="flex items-center justify-between shrink-0">
                                         <div className="flex items-center gap-2">
                                             <FileText className="w-3.5 h-3.5 text-(--theme-500)" />
@@ -1176,7 +1176,7 @@ export default function ClienteDetalle({
                                 </div>
 
                                 {/* Slot 2: Recordatorios */}
-                                <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2 shadow-sm relative h-[240px]">
+                                <div className="bg-white border-[1.75px] border-slate-300 rounded-xl p-3 flex flex-col gap-2 relative h-[240px]">
                                     <div className="flex items-center justify-between gap-2 shrink-0">
                                         <div className="flex items-center gap-2">
                                             <Bell className="w-3.5 h-3.5 text-(--theme-500)" />
@@ -1300,7 +1300,7 @@ export default function ClienteDetalle({
                         onClick={() => setDrawerHistorialAbierto(false)}
                     />
 
-                    <div className={`fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto transition-transform duration-300 ease-out transform ${drawerHistorialAbierto ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'} lg:transform-none bg-white lg:bg-white border-t lg:border-t-0 lg:border lg:border-slate-200 rounded-t-2xl lg:rounded-xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] lg:shadow-sm flex flex-col overflow-hidden h-[88vh] lg:h-full min-h-0`}>
+                    <div className={`fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto transition-transform duration-300 ease-out transform ${drawerHistorialAbierto ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'} lg:transform-none bg-white lg:bg-white border-t lg:border-[1.75px] lg:border-slate-300 rounded-t-2xl lg:rounded-xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] lg:shadow-none flex flex-col overflow-hidden h-[88vh] lg:h-full min-h-0`}>
                         {/* Pequeña barra tirador en móvil */}
                         <div className="w-full flex justify-center py-2 lg:hidden" onTouchMove={(e) => {
                             // Touch prevent o close on swipe (opcional, por ahora solo visual)
@@ -1406,7 +1406,7 @@ export default function ClienteDetalle({
                             )}
                         </div>
                         <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-                            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-(--theme-400)/20 focus-within:border-(--theme-400) transition-all">
+                            <div className="flex items-center gap-2 bg-white border-[1.5px] border-slate-300 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-(--theme-400)/20 focus-within:border-(--theme-400) transition-all">
                                 <textarea
                                     value={muralTexto}
                                     onChange={(e) => setMuralTexto(e.target.value)}

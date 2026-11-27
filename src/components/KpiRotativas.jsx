@@ -58,7 +58,7 @@ export default function KpiRotativas({
                 : 'Sin fecha',
             icon: <Clock className="w-3.5 h-3.5" />,
             valColor: 'text-(--theme-600)', iconColor: 'text-(--theme-400)',
-            bg: 'bg-white', border: 'border-slate-200',
+            bg: 'bg-white', border: 'border-slate-300',
         },
         {
             id: 'llamadas', label: 'Llamadas',
@@ -66,7 +66,7 @@ export default function KpiRotativas({
             sub: 'Sí / No contestó',
             icon: <Phone className="w-3.5 h-3.5" />,
             valColor: 'text-(--theme-500)', iconColor: 'text-(--theme-400)',
-            bg: 'bg-white', border: 'border-slate-200',
+            bg: 'bg-white', border: 'border-slate-300',
         },
         {
             id: 'reuniones', label: 'Reuniones',
@@ -74,7 +74,7 @@ export default function KpiRotativas({
             sub: 'Realizadas',
             icon: <Users className="w-3.5 h-3.5" />,
             valColor: 'text-(--theme-500)', iconColor: 'text-(--theme-400)',
-            bg: 'bg-white', border: 'border-slate-200',
+            bg: 'bg-white', border: 'border-slate-300',
         },
         {
             id: 'facturado_edit', label: 'Facturado',
@@ -82,7 +82,7 @@ export default function KpiRotativas({
             sub: guardandoMetrica ? 'Guardando...' : 'Ingresos confirmados',
             icon: <TrendingUp className="w-3.5 h-3.5" />,
             valColor: 'text-emerald-600', iconColor: 'text-emerald-500',
-            bg: 'bg-white', border: 'border-emerald-200',
+            bg: 'bg-white', border: 'border-emerald-300',
         }
     ];
 
@@ -116,7 +116,7 @@ export default function KpiRotativas({
                     {kpisActuales.map((kpi) => (
                         <div
                             key={kpi.id}
-                            className={`${kpi.bg} ${kpi.border} border rounded-xl p-4 shadow-sm flex flex-col justify-center text-center`}
+                            className={`${kpi.bg} ${kpi.border} border-[1.75px] rounded-xl p-4 flex flex-col justify-center text-center`}
                         >
                             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{kpi.label}</p>
 

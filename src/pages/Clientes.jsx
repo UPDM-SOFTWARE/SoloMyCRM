@@ -1081,8 +1081,12 @@ const Clientes = () => {
                     onVolver={() => handleVerDetalles(null)}
                     onActualizado={async () => {
                         const lista = await cargarClientes();
-                        const actualizado = lista.find(c => String(c.id || c._id) === String(prospectoSeleccionado.id || prospectoSeleccionado._id));
-                        if (actualizado) setProspectoSeleccionado(actualizado);
+                        setProspectoSeleccionado((current) => {
+                            if (!current) return null;
+                            const cid = String(current.id || current._id);
+                            const actualizado = lista.find(c => String(c.id || c._id) === cid);
+                            return actualizado || current;
+                        });
                     }}
                     abrirModalEditar={abrirModalEditar}
                 />
@@ -1244,23 +1248,23 @@ const Clientes = () => {
                     </div>
 
                     {loading ? (
-                        <div className="bg-white md:border md:border-slate-200 md:rounded-2xl md:shadow-sm overflow-hidden flex-1 flex flex-col min-h-0">
+                        <div className="bg-white border-[1.75px] border-slate-300 md:rounded-2xl overflow-hidden flex-1 flex flex-col min-h-0">
                             <div className="overflow-x-auto flex-1">
-                                <table className="min-w-full text-sm">
-                                    <thead className="bg-slate-50/80 text-slate-400 uppercase">
-                                        <tr>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
-                                            <th className="px-4 py-4 text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-16 mx-auto animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-28 animate-pulse"></div></th>
-                                            <th className="px-4 py-4"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
-                                            <th className="px-4 py-4 text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-14 mx-auto animate-pulse"></div></th>
+                                <table className="min-w-full md:table-fixed text-sm">
+                                    <thead className="bg-slate-100/80 text-slate-500 uppercase border-b-[1.5px] border-slate-300">
+                                        <tr className="divide-x-[1.5px] divide-slate-200">
+                                            <th className="px-4 py-4 md:w-[22%]"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[13%]"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[20%]"><div className="h-2.5 bg-slate-200/80 rounded-full w-20 animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[10%] text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-16 mx-auto animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[14%]"><div className="h-2.5 bg-slate-200/80 rounded-full w-28 animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[11%]"><div className="h-2.5 bg-slate-200/80 rounded-full w-24 animate-pulse"></div></th>
+                                            <th className="px-4 py-4 md:w-[10%] text-center"><div className="h-2.5 bg-slate-200/80 rounded-full w-14 mx-auto animate-pulse"></div></th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100">
+                                    <tbody className="">
                                         {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
-                                            <tr key={idx}>
+                                            <tr key={idx} className="divide-x divide-slate-200/80 odd:bg-white even:bg-slate-100/60">
                                                 <td className="px-4 py-5 font-medium">
                                                     <div className="space-y-2">
                                                         <div className="h-4 bg-slate-200/80 rounded-md w-32 animate-pulse"></div>
@@ -1378,7 +1382,7 @@ const Clientes = () => {
                                 const renderRow = (cliente) => {
                                     const id = cliente._id || cliente.id;
                                     const isLastViewed = lastViewedId && id === lastViewedId;
-                                    return (<tr key={id} className={`transition-all cursor-pointer ${isLastViewed ? 'row-highlight-shimmer' : 'hover:bg-slate-50/70'}`} onClick={() => handleVerDetalles(cliente)}>
+                                    return (<tr key={id} className={`divide-x divide-slate-200/80 transition-all cursor-pointer ${isLastViewed ? 'row-highlight-shimmer' : 'odd:bg-white even:bg-slate-100/60 hover:bg-slate-100'}`} onClick={() => handleVerDetalles(cliente)}>
                                         <td className="px-2 md:px-4 py-2 md:py-3 whitespace-nowrap">
                                             <div className="flex flex-col">
                                                 <p className="font-bold text-gray-900 leading-tight text-[11px] md:text-sm">
@@ -1536,27 +1540,31 @@ const Clientes = () => {
                                 const renderGroup = (groupItems, title, colorClass) => {
                                     if (groupItems.length === 0) return null;
                                     return (
-                                        <div key={title} className="bg-white md:border md:border-slate-200 md:rounded-2xl md:shadow-sm overflow-hidden mb-6 last:mb-0">
-                                            <div className={`px-4 py-3 border-b border-slate-100 ${colorClass}`}>
-                                                <h3 className="font-black text-xs uppercase tracking-wider">{title} ({groupItems.length})</h3>
+                                        <div key={title} className="mb-6 last:mb-0">
+                                            <div className="flex items-end">
+                                                <div className={`inline-flex items-center px-4 py-2 border-[1.75px] border-b-0 border-slate-300 rounded-tl-xl rounded-tr-2xl relative z-10 -mb-[1.75px] ${colorClass}`}>
+                                                    <h3 className="font-black text-xs uppercase tracking-wider">{title} ({groupItems.length})</h3>
+                                                </div>
                                             </div>
-                                            <div className="overflow-x-auto">
-                                                <table className="min-w-full text-sm">
-                                                    <thead className="bg-slate-100/70 text-slate-500 uppercase">
-                                                        <tr>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-left font-semibold text-[10px] md:text-xs">Cliente</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-left font-semibold text-[10px] md:text-xs">Facturado</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-left font-semibold text-[10px] md:text-xs">Contacto</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-center font-semibold text-[9px] md:text-xs uppercase tracking-wider">Estado</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-center font-semibold text-[9px] md:text-xs uppercase tracking-wider whitespace-nowrap">Etiquetas</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-left font-semibold text-[10px] md:text-xs">Recordatorio</th>
-                                                            <th className="px-2 md:px-4 py-2 md:py-3 text-center font-semibold text-[10px] md:text-xs">Acciones</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-slate-100">
-                                                        {groupItems.map(renderRow)}
-                                                    </tbody>
-                                                </table>
+                                            <div className="bg-white border-[1.75px] border-slate-300 rounded-b-xl md:rounded-b-2xl md:rounded-tr-2xl overflow-hidden">
+                                                <div className="overflow-x-auto">
+                                                    <table className="min-w-full md:table-fixed text-sm">
+                                                        <thead className="bg-slate-100/80 text-slate-600 uppercase border-b-[1.5px] border-slate-300">
+                                                            <tr className="divide-x-[1.5px] divide-slate-200">
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[22%] text-left font-semibold text-[10px] md:text-xs">Cliente</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[13%] text-left font-semibold text-[10px] md:text-xs">Facturado</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[20%] text-left font-semibold text-[10px] md:text-xs">Contacto</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[10%] text-center font-semibold text-[9px] md:text-xs uppercase tracking-wider">Estado</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[14%] text-center font-semibold text-[9px] md:text-xs uppercase tracking-wider whitespace-nowrap">Etiquetas</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[11%] text-left font-semibold text-[10px] md:text-xs">Recordatorio</th>
+                                                                <th className="px-2 md:px-4 py-2 md:py-3 md:w-[10%] text-center font-semibold text-[10px] md:text-xs">Acciones</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {groupItems.map(renderRow)}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
                                             </div>
                                         </div>
                                     );

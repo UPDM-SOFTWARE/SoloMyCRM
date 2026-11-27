@@ -813,7 +813,7 @@ export default function ModulosCliente({
             />
             {children}
             {visibleSections.map(seccion => (
-                <div key={seccion.id} className={`bg-white border border-slate-200 rounded-xl p-4 shadow-sm group flex flex-col overflow-hidden ${seccion.tipo === 'opportunities' ? 'xl:col-span-2 h-auto min-h-[300px]' : fixedCardHeightClass || 'min-h-[220px] h-full'}`}>
+                <div key={seccion.id} className={`bg-white border-[1.75px] border-slate-300 rounded-xl p-4 group flex flex-col overflow-hidden ${seccion.tipo === 'opportunities' ? 'xl:col-span-2 h-auto min-h-[300px]' : fixedCardHeightClass || 'min-h-[220px] h-full'}`}>
                     <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center gap-2 flex-1 group/title relative">
                             {seccion.tipo === 'payments' && <CreditCard className="w-5 h-5 text-green-500 shrink-0" />}

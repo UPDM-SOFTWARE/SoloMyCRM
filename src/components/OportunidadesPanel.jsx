@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { getToken } from '../utils/authUtils';
 import API_URL from '../config/api';
+import { clearCacheKey } from '../hooks/useApiCache';
 
 const DEFAULT_KANBAN_COLUMNS = [
     { id: 'nueva', label: 'Nueva Oportunidad', colorId: 'emerald' },
@@ -71,10 +72,13 @@ export default function OportunidadesPanel({
         }
     }, []);
 
-    const cargarOportunidades = async () => {
+    const cargarOportunidades = async (isMutation = true) => {
         if (!clienteId) return;
         try {
             setLoading(true);
+            if (isMutation) {
+                clearCacheKey('dashboard-oportunidades');
+            }
             const token = getToken();
             const res = await axios.get(`${API_URL}/api/oportunidades/${clienteId}`, {
                 headers: { 'x-auth-token': token }
@@ -89,7 +93,7 @@ export default function OportunidadesPanel({
                 return { ...opp, parsedContent };
             });
             setOportunidades(data);
-            if (onOportunidadesChange) onOportunidadesChange(data);
+            if (onOportunidadesChange) onOportunidadesChange(data, isMutation);
         } catch (error) {
             console.error('Error cargando oportunidades:', error);
         } finally {
@@ -98,7 +102,7 @@ export default function OportunidadesPanel({
     };
 
     useEffect(() => {
-        cargarOportunidades();
+        cargarOportunidades(false);
     }, [clienteId]);
 
     const handleCrearOportunidad = async (e) => {
@@ -284,7 +288,7 @@ export default function OportunidadesPanel({
 
             {/* Listado en Cuadrícula (Tarjetas Cuadradas / Cards) */}
             {oportunidades.length === 0 ? (
-                <div className="p-8 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center">
+                <div className="p-8 bg-slate-50 border-[1.75px] border-dashed border-slate-300 rounded-xl text-center">
                     <Briefcase className="w-8 h-8 mx-auto text-slate-300 mb-2" />
                     <p className="text-xs font-semibold text-slate-600">Sin oportunidades de venta</p>
                     <p className="text-[11px] text-slate-400 mt-0.5">Crea una nueva oportunidad para dar seguimiento a este negocio.</p>
@@ -298,14 +302,14 @@ export default function OportunidadesPanel({
                         const esCerrada = esGanada || esPerdida;
                         const notaTexto = opp.parsedContent?.texto || (typeof opp.notas === 'string' && !opp.notas.startsWith('{') ? opp.notas : '');
 
-                        let cardBg = 'bg-white border-slate-200';
-                        if (esGanada) cardBg = 'bg-emerald-50/40 border-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.1)]';
-                        if (esPerdida) cardBg = 'bg-slate-50/90 border-slate-200 opacity-80';
+                        let cardBg = 'bg-white border-slate-300';
+                        if (esGanada) cardBg = 'bg-emerald-50/40 border-emerald-400';
+                        if (esPerdida) cardBg = 'bg-slate-50/90 border-slate-300 opacity-80';
 
                         return (
                             <div
                                 key={opp.id}
-                                className={`border rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex flex-col justify-between min-h-[175px] relative group ${cardBg}`}
+                                className={`border-[1.75px] rounded-xl p-3.5 transition-all flex flex-col justify-between min-h-[175px] relative group ${cardBg}`}
                             >
                                 {/* Top: Etiqueta Sólida de Etapa y Acciones */}
                                 <div>
