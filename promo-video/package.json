@@ -2,10 +2,14 @@
   "name": "solomycrm-promo-video",
   "version": "1.0.0",
   "private": true,
-  "description": "Espacio aislado de herramientas visuales y producción de video profesional para SoloMyCRM",
+  "description": "Video promocional dinámico de 32s (16:9 WebHero + 9:16 AdsVertical) y herramientas visuales para SoloMyCRM",
   "scripts": {
+    "audio": "node scripts/generate-audio.mjs",
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
+    "render:web": "remotion render src/index.ts SoloMyCRM-WebHero out/SoloMyCRM-WebHero.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "render:vertical": "remotion render src/index.ts SoloMyCRM-AdsVertical out/SoloMyCRM-AdsVertical.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "render:all": "npm run audio && npm run render:web && npm run render:vertical",
     "render:lab": "remotion render src/index.ts ToolkitShowcase out/toolkit-showcase.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p"
   },
   "dependencies": {

@@ -1714,10 +1714,10 @@ const Calendario = () => {
                   <div className="animate-in fade-in slide-in-from-right-2 duration-200 flex-1 flex flex-col min-h-0 bg-white">
                     <div className="flex flex-col flex-1 min-h-0 px-2 py-1">
                       {/* ── HEADER ───────────────────────── */}
-                      <div className="shrink-0 flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-(--theme-50) text-(--theme-600) rounded-xl border border-(--theme-100) flex items-center justify-center shadow-xs">
-                            <CalendarIcon className="w-5 h-5" />
+                      <div className="shrink-0 flex items-center justify-between mb-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 bg-(--theme-50) text-(--theme-600) rounded-xl border border-(--theme-100) flex items-center justify-center shadow-xs">
+                            <CalendarIcon className="w-4 h-4" />
                           </div>
                           <div>
                             <h3 className="text-sm font-black text-slate-800 tracking-tight">Nueva Cita</h3>
@@ -1730,11 +1730,12 @@ const Calendario = () => {
 
                       <form
                         onSubmit={handleSubmit}
-                        className="flex-1 flex flex-col min-h-0 space-y-5 pb-4 pr-2 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                        className="flex-1 flex flex-col min-h-0"
                       >
+                        <div className="flex-1 min-h-0 space-y-2.5 pb-2 pr-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {/* 1. SELECCIÓN DE CONTACTO */}
-                        <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 space-y-3">
-                          <div className="flex items-center justify-between mb-1">
+                        <div className="bg-slate-50/50 p-3 rounded-2xl border border-slate-100 space-y-2">
+                          <div className="flex items-center justify-between">
                             <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                               {contactType === "cliente" ? <Briefcase className="w-3 h-3" /> : <User className="w-3 h-3" />}
                               1. ¿Con quién?
@@ -1744,7 +1745,7 @@ const Calendario = () => {
                               <button
                                 type="button"
                                 onClick={() => { setContactType("prospecto"); setSelectedProspect(""); }}
-                                className={`px-3 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-all ${
+                                className={`px-3 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md transition-all ${
                                   contactType === "prospecto" ? "bg-white text-(--theme-600) shadow-xs border border-slate-200" : "text-slate-400 hover:text-slate-600"
                                 }`}
                               >
@@ -1753,7 +1754,7 @@ const Calendario = () => {
                               <button
                                 type="button"
                                 onClick={() => { setContactType("cliente"); setSelectedProspect(""); }}
-                                className={`px-3 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-all ${
+                                className={`px-3 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md transition-all ${
                                   contactType === "cliente" ? "bg-white text-(--theme-600) shadow-xs border border-slate-200" : "text-slate-400 hover:text-slate-600"
                                 }`}
                               >
@@ -1766,7 +1767,7 @@ const Calendario = () => {
                             <select
                               value={selectedProspect}
                               onChange={(e) => setSelectedProspect(e.target.value)}
-                              className="w-full h-11 pl-4 pr-10 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 focus:border-(--theme-500) outline-none transition-all cursor-pointer appearance-none shadow-sm hover:border-slate-300"
+                              className="w-full h-9 pl-3.5 pr-9 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 focus:border-(--theme-500) outline-none transition-all cursor-pointer appearance-none shadow-sm hover:border-slate-300"
                               required
                             >
                               <option value="" disabled>
@@ -1779,13 +1780,13 @@ const Calendario = () => {
                                 </option>
                               ))}
                             </select>
-                            <ChevronRight className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 rotate-90 pointer-events-none" />
+                            <ChevronRight className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 pointer-events-none" />
                           </div>
                         </div>
 
                         {/* 2. HORARIOS */}
-                        <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
-                          <div className="flex items-center justify-between mb-3">
+                        <div className="bg-slate-50/50 p-3 rounded-2xl border border-slate-100">
+                          <div className="flex items-center justify-between mb-2">
                             <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                               <Clock className="w-3 h-3" />
                               2. ¿A qué hora?
@@ -1800,7 +1801,7 @@ const Calendario = () => {
                           <button
                             type="button"
                             onClick={() => setShowTimeModal(true)}
-                            className={`w-full flex items-center justify-between px-4 py-3.5 bg-white border rounded-xl transition-all shadow-sm ${selectedTimeSlot ? "border-(--theme-500) ring-1 ring-(--theme-500)/20" : "border-slate-200 hover:border-slate-300"}`}
+                            className={`w-full flex items-center justify-between px-3.5 py-2.5 bg-white border rounded-xl transition-all shadow-sm ${selectedTimeSlot ? "border-(--theme-500) ring-1 ring-(--theme-500)/20" : "border-slate-200 hover:border-slate-300"}`}
                           >
                             <span className={`text-xs font-black tracking-wider flex items-center gap-2 ${selectedTimeSlot ? "text-(--theme-600)" : "text-slate-400 uppercase"}`}>
                               {selectedTimeSlot ? (
@@ -1815,13 +1816,13 @@ const Calendario = () => {
                         </div>
 
                         {/* 3. DETALLES ADICIONALES */}
-                        <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 space-y-4">
-                          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5 mb-2">
+                        <div className="bg-slate-50/50 p-3 rounded-2xl border border-slate-100 space-y-2.5">
+                          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                             <FileText className="w-3 h-3" />
                             3. Detalles (Opcional)
                           </label>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {/* Closer */}
                             <div>
                               <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
@@ -1831,7 +1832,7 @@ const Calendario = () => {
                                 <select
                                   value={selectedCloser}
                                   onChange={(e) => setSelectedCloser(e.target.value)}
-                                  className="w-full h-10 pl-3 pr-8 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 outline-none transition-all cursor-pointer appearance-none hover:border-slate-300"
+                                  className="w-full h-9 pl-3 pr-8 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 outline-none transition-all cursor-pointer appearance-none hover:border-slate-300"
                                   required
                                 >
                                   <option value="" disabled>Seleccionar...</option>
@@ -1857,12 +1858,12 @@ const Calendario = () => {
                                   onChange={(e) => setInvitadoInput(e.target.value)}
                                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addInvitadoLocal())}
                                   placeholder="correo@ejemplo.com"
-                                  className="flex-1 h-10 px-3 text-[11px] font-medium border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 outline-none transition-all min-w-0"
+                                  className="flex-1 h-9 px-3 text-[11px] font-medium border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 outline-none transition-all min-w-0"
                                 />
                                 <button
                                   type="button"
                                   onClick={addInvitadoLocal}
-                                  className="w-10 h-10 shrink-0 flex items-center justify-center bg-slate-800 text-white rounded-xl hover:bg-slate-700 transition-all shadow-sm"
+                                  className="w-9 h-9 shrink-0 flex items-center justify-center bg-white text-slate-600 border border-slate-200 rounded-xl hover:bg-(--theme-50) hover:text-(--theme-600) hover:border-(--theme-200) transition-all shadow-xs cursor-pointer"
                                 >
                                   <UserPlus className="w-4 h-4" />
                                 </button>
@@ -1901,9 +1902,9 @@ const Calendario = () => {
                               <button
                                 type="button"
                                 onClick={() => setFormData({ ...formData, plataformaReunion: 'mirotalk', customLink: '' })}
-                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all ${
+                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${
                                   formData.plataformaReunion === 'mirotalk'
-                                    ? 'bg-slate-900 border-slate-900 text-white shadow-md'
+                                    ? 'bg-(--theme-500) border-(--theme-500) text-white shadow-md shadow-(--theme-500)/20'
                                     : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
                                 }`}
                               >
@@ -1920,9 +1921,9 @@ const Calendario = () => {
                                     setFormData({ ...formData, plataformaReunion: 'google', customLink: '' });
                                   }
                                 }}
-                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all relative ${
+                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all relative cursor-pointer ${
                                   formData.plataformaReunion === 'google'
-                                    ? 'bg-blue-600 border-blue-600 text-white shadow-md'
+                                    ? 'bg-(--theme-500) border-(--theme-500) text-white shadow-md shadow-(--theme-500)/20'
                                     : !closerLinkedToGoogle
                                       ? 'bg-slate-50 border-slate-100 text-slate-400 opacity-60 hover:opacity-80 hover:bg-slate-100'
                                       : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
@@ -1942,9 +1943,9 @@ const Calendario = () => {
                               <button
                                 type="button"
                                 onClick={() => setFormData({ ...formData, plataformaReunion: 'custom' })}
-                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all ${
+                                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${
                                   formData.plataformaReunion === 'custom'
-                                    ? 'bg-(--theme-500) border-(--theme-500) text-white shadow-md'
+                                    ? 'bg-(--theme-500) border-(--theme-500) text-white shadow-md shadow-(--theme-500)/20'
                                     : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
                                 }`}
                               >
@@ -1977,18 +1978,19 @@ const Calendario = () => {
                                   })
                                 }
                                 rows="2"
-                                className="w-full p-3 text-xs font-medium border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 focus:border-(--theme-500) outline-none transition-all resize-none placeholder:text-slate-300 shadow-sm"
+                                className="w-full p-2.5 text-xs font-medium border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-(--theme-500)/20 focus:border-(--theme-500) outline-none transition-all resize-none placeholder:text-slate-300 shadow-sm"
                                 placeholder="Notas internas para la reunión..."
                               />
                           </div>
                         </div>
+                        </div>
 
-                        {/* SUBMIT BUTTON */}
-                        <div className="pt-2">
+                        {/* SUBMIT BUTTON (Fijo abajo) */}
+                        <div className="shrink-0 pt-2.5 border-t border-slate-100 bg-white">
                           <button
                             type="submit"
                             disabled={!selectedTimeSlot || !selectedProspect}
-                            className="w-full py-4 px-4 rounded-2xl font-black uppercase tracking-widest text-[11px] transition-all duration-200 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] cursor-pointer"
+                            className="w-full py-3 px-4 rounded-2xl font-black uppercase tracking-widest text-[11px] transition-all duration-200 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] cursor-pointer"
                             style={{
                               background: (!selectedTimeSlot || !selectedProspect)
                                 ? "var(--color-slate-200)"

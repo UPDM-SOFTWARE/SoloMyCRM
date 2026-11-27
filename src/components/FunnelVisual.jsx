@@ -78,22 +78,22 @@ const FunnelVisual = ({ stages, fromLogin = false }) => {
                 return (
                     <React.Fragment key={index}>
                         {/* Card Principal - Ancho y Alto Igual */}
-                        <motion.div variants={itemVariants} className={`bg-linear-to-br ${gradientClass} rounded-lg p-2.5 shadow-md hover:shadow-lg transition-all duration-300 relative overflow-hidden group flex-1 h-48`}>
+                        <motion.div variants={itemVariants} className={`bg-linear-to-br ${gradientClass} rounded-lg p-3 shadow-md hover:shadow-lg transition-all duration-300 relative overflow-hidden group flex-1 h-48`}>
                             {/* Fondo decorativo */}
                             <div className="absolute right-0 top-0 h-full w-1/3 bg-white/5 skew-x-12 transform origin-top-right group-hover:scale-110 transition-transform duration-500"></div>
 
                             <div className="relative z-10 h-full flex flex-col">
                                 {/* Header: Título y Total */}
-                                <div className="flex items-start justify-between gap-1.5 mb-1.5">
-                                    <h4 className="text-white font-bold text-[11px] leading-tight uppercase tracking-wider opacity-90">
+                                <div className="flex items-center justify-between gap-2 px-0.5 pt-4">
+                                    <h4 className="text-white font-extrabold text-[15px] leading-tight uppercase tracking-wider opacity-95">
                                         {stage.etapa}
                                     </h4>
-                                    <div className="text-3xl font-black text-white tracking-tight drop-shadow-md">
+                                    <div className="text-[42px] font-black text-white tracking-tight leading-none drop-shadow-md">
                                         {stage.cantidad}
                                     </div>
                                 </div>
 
-                                {/* Spacer para empujar stats al fondo */}
+                                {/* Spacer para empujar stats al fondo manteniendo alineación entre las 4 tarjetas */}
                                 <div className="flex-1"></div>
 
                                 {/* Contador Hoy - Pegado a las estadísticas de abajo */}

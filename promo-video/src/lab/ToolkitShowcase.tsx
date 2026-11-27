@@ -26,7 +26,7 @@ export const ToolkitShowcase: React.FC = () => {
       style={{
         backgroundColor: COLORS.BG_DARK,
         fontFamily: FONT_SANS,
-        overflow: "hidden",
+        overflow: "hidden"
       }}
     >
       <GridBackdrop dark accentColor={COLORS.BRAND_BLUE} />
@@ -131,7 +131,11 @@ export const ToolkitShowcase: React.FC = () => {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <Img
                   src={staticFile("logosolomycrm.png")}
-                  style={{ height: 34, objectFit: "contain" }}
+                  style={{
+                    height: 34,
+                    objectFit: "contain",
+                    translate: "839.8px 21.7px"
+                  }}
                 />
                 <span
                   style={{

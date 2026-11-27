@@ -850,7 +850,7 @@ const Dashboard = () => {
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0 pb-1">
 
                                     <div className="flex flex-col h-full min-h-0">
-                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0">
+                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-600 flex items-center gap-2 px-1 mb-3 shrink-0">
                                             <Zap className="w-4 h-4 text-(--theme-600)" /> Foco del Día
                                         </h3>
 
@@ -867,12 +867,12 @@ const Dashboard = () => {
                                                         navigate('/vendedor/oportunidades');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-1.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
                                             >
-                                                <span className="text-3xl font-black text-gray-800 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
+                                                <span className="text-4xl font-black text-gray-500 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
                                                     {topOportunidad ? formatMoney.format(getOppMonto(topOportunidad)) : '$0'}
                                                 </span>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 mt-1">
+                                                <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 mt-1">
                                                     Mejor Oportunidad
                                                 </span>
                                                 <span className="text-xs font-semibold text-gray-400 truncate max-w-full">
@@ -893,12 +893,12 @@ const Dashboard = () => {
                                                         navigate('/vendedor/prospectos');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-1.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
                                             >
-                                                <span className="text-3xl font-black text-gray-800 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
+                                                <span className="text-4xl font-black text-gray-500 group-hover:text-(--theme-600) transition-colors tracking-tight leading-none">
                                                     {sinContactar}
                                                 </span>
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 mt-1">
+                                                <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 mt-1">
                                                     Sin Contactar
                                                 </span>
                                                 <span className="text-xs font-semibold text-gray-400 truncate max-w-full">
@@ -915,10 +915,10 @@ const Dashboard = () => {
                                                     setNewTask({ titulo: '', descripcion: '', prioridad: 'media' });
                                                     setShowTaskModal(true);
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-2.5 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-3 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
                                             >
-                                                <Plus strokeWidth={2.5} className="w-8 h-8 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 group-hover:text-(--theme-700) transition-colors">
+                                                <Plus strokeWidth={2.5} className="w-10 h-10 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
+                                                <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 group-hover:text-(--theme-700) transition-colors">
                                                     Crear Tarea
                                                 </span>
                                             </button>
@@ -934,10 +934,10 @@ const Dashboard = () => {
                                                         navigate('/vendedor/calendario');
                                                     }
                                                 }}
-                                                className="group flex flex-col items-center justify-center text-center gap-2 bg-white border border-gray-200/80 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5 cursor-pointer"
+                                                className="group flex flex-col items-center justify-center text-center gap-2.5 bg-white border-2 border-gray-300 rounded-xl p-5 transition-all duration-300 hover:border-gray-400/80 hover:-translate-y-0.5 cursor-pointer"
                                             >
-                                                <Calendar strokeWidth={2.3} className="w-8 h-8 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
-                                                <span className="text-xs font-black uppercase tracking-widest text-gray-700 group-hover:text-(--theme-700) transition-colors">
+                                                <Calendar strokeWidth={2.2} className="w-10 h-10 text-gray-500 group-hover:text-(--theme-600) group-hover:scale-110 transition-all duration-300" />
+                                                <span className="text-sm font-extrabold uppercase tracking-widest text-gray-500 group-hover:text-(--theme-700) transition-colors">
                                                     {proximaReunion ? 'Siguiente Cita' : 'Agendar Cita'}
                                                 </span>
                                                 {proximaReunion && (
@@ -950,28 +950,28 @@ const Dashboard = () => {
                                     </div>
 
                                     <div className="flex flex-col h-full min-h-0">
-                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0">
+                                        <h3 className="text-xs font-black uppercase tracking-widest text-gray-600 flex items-center gap-2 px-1 mb-3 shrink-0">
                                             <Sliders className="w-4 h-4 text-(--theme-600)" /> Centro de Control
                                         </h3>
 
                                         <div className="flex-1 flex flex-col gap-3 min-h-0">
-                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5">
-                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
+                                            <motion.button layoutId="panel-kpis" onClick={() => setHealthTab('kpis')} className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5">
+                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
                                                 </div>
                                                 <div className="flex items-start justify-between w-full mb-3 relative z-10">
-                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-(--theme-700) transition-colors">Métricas y Dinero</h4>
+                                                    <h4 className="text-base font-extrabold text-gray-500 uppercase tracking-widest group-hover:text-(--theme-700) transition-colors">Métricas y Dinero</h4>
                                                 </div>
-                                                <div className="flex items-center gap-4 relative z-10">
+                                                <div className="flex items-center gap-5 relative z-10">
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">En Oportunidades</p>
-                                                        <p className="text-sm font-black text-gray-700">{formatMoney.format(valorOportunidadesActivas)}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">En Oportunidades</p>
+                                                        <p className="text-lg font-black text-gray-500">{formatMoney.format(valorOportunidadesActivas)}</p>
                                                     </div>
-                                                    <div className="w-px h-6 bg-gray-200/70" />
+                                                    <div className="w-px h-8 bg-gray-200/80" />
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Facturado</p>
-                                                        <p className="text-sm font-black text-gray-700">{formatMoney.format(totalFacturadoClientes)}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Facturado</p>
+                                                        <p className="text-lg font-black text-gray-500">{formatMoney.format(totalFacturadoClientes)}</p>
                                                     </div>
                                                 </div>
                                             </motion.button>
@@ -979,45 +979,45 @@ const Dashboard = () => {
                                             <motion.button
                                                 layoutId="panel-tareas"
                                                 onClick={() => setHealthTab('tareas')}
-                                                className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5"
+                                                className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5"
                                             >
-                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
+                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
                                                 </div>
                                                 <div className="flex items-start justify-between w-full mb-3 relative z-10">
-                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-rose-700 transition-colors">Tareas</h4>
+                                                    <h4 className="text-base font-extrabold text-gray-500 uppercase tracking-widest group-hover:text-rose-700 transition-colors">Tareas</h4>
                                                 </div>
-                                                <div className="flex items-center gap-4 relative z-10">
+                                                <div className="flex items-center gap-5 relative z-10">
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Pendientes</p>
-                                                        <p className="text-sm font-black text-gray-700">{tareasPendientesCount}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Pendientes</p>
+                                                        <p className="text-lg font-black text-gray-500">{tareasPendientesCount}</p>
                                                     </div>
-                                                    <div className="w-px h-6 bg-gray-200/70" />
+                                                    <div className="w-px h-8 bg-gray-200/80" />
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Completadas</p>
-                                                        <p className="text-sm font-black text-gray-700">{tareasCompletadasCount}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Completadas</p>
+                                                        <p className="text-lg font-black text-gray-500">{tareasCompletadasCount}</p>
                                                     </div>
                                                 </div>
                                             </motion.button>
 
-                                            <button onClick={() => setHealthTab('acciones')} className="flex-1 justify-center bg-white border border-gray-200/80 rounded-xl p-4 pr-16 shadow-sm flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:shadow-md hover:border-gray-300/80 hover:-translate-y-0.5">
-                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-200 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
-                                                    <ChevronRight strokeWidth={0.5} className="w-20 h-[90%]" />
+                                            <button onClick={() => setHealthTab('acciones')} className="flex-1 justify-center bg-white border-2 border-gray-300 rounded-xl p-4 pr-16 flex flex-col text-left transition-all duration-300 cursor-pointer w-full group relative overflow-hidden hover:border-gray-400/80 hover:-translate-y-0.5">
+                                                <div className="absolute right-0 top-0 bottom-0 flex items-center justify-end pr-2 text-gray-300/80 transition-all duration-500 group-hover:translate-x-3 pointer-events-none -space-x-16">
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
+                                                    <ChevronRight strokeWidth={0.75} className="w-20 h-[90%]" />
                                                 </div>
                                                 <div className="flex items-start justify-between w-full mb-3 relative z-10">
-                                                    <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest group-hover:text-blue-700 transition-colors">Actividad Reciente</h4>
+                                                    <h4 className="text-base font-extrabold text-gray-500 uppercase tracking-widest group-hover:text-blue-700 transition-colors">Actividad Reciente</h4>
                                                 </div>
-                                                <div className="flex items-center gap-4 relative z-10">
+                                                <div className="flex items-center gap-5 relative z-10">
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Esfuerzos {periodoSuffix}</p>
-                                                        <p className="text-sm font-black text-gray-700">{mP.llamadas}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Esfuerzos {periodoSuffix}</p>
+                                                        <p className="text-lg font-black text-gray-500">{mP.llamadas}</p>
                                                     </div>
-                                                    <div className="w-px h-6 bg-gray-200/70" />
+                                                    <div className="w-px h-8 bg-gray-200/80" />
                                                     <div>
-                                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Nuevos {periodoSuffix}</p>
-                                                        <p className="text-sm font-black text-gray-700">{mP.prospectos}</p>
+                                                        <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Nuevos {periodoSuffix}</p>
+                                                        <p className="text-lg font-black text-gray-500">{mP.prospectos}</p>
                                                     </div>
                                                 </div>
                                             </button>
@@ -1444,7 +1444,7 @@ const Dashboard = () => {
                 <div className="w-80 shrink-0 flex flex-col gap-4 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
 
                     <div className="flex flex-col flex-1 min-h-0">
-                        <h3 className="text-xs font-black text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
+                        <h3 className="text-xs font-black text-gray-600 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
                             <Phone className="w-4 h-4 text-rose-500" /> Recordatorios Pendientes
                         </h3>
                         <div className="flex-1 overflow-y-auto space-y-2.5 pr-0.5" style={{ scrollbarWidth: 'none' }}>
@@ -1503,7 +1503,7 @@ const Dashboard = () => {
                     </div>
 
                     <div className="flex flex-col flex-1 min-h-0">
-                        <h3 className="text-xs font-black text-gray-800 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
+                        <h3 className="text-xs font-black text-gray-600 flex items-center gap-2 px-1 mb-3 shrink-0 uppercase tracking-widest">
                             <Calendar className="w-4 h-4 text-(--theme-500)" /> Próximas Citas
                         </h3>
                         <div className="flex-1 overflow-y-auto space-y-2.5 pr-0.5" style={{ scrollbarWidth: 'none' }}>
