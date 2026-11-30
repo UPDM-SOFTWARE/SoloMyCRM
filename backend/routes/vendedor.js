@@ -1553,9 +1553,43 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
         // 1. Obtener detalles del vendedor responsable y recolectar correos válidos sin duplicados
         const vendedorResponsable = await db.prepare('SELECT email, nombre, googleRefreshToken, googleAccessToken, googleTokenExpiry FROM usuarios WHERE id = ?').get(closerIdNum);
 
-        if (vendedorResponsable && vendedorResponsable.email) {
-            addValidEmail(vendedorResponsable.email, 'vendedorResponsable');
+        const responsableEmailValido = vendedorResponsable?.email
+            ? addValidEmail(vendedorResponsable.email, 'vendedorResponsable')
+            : null;
+
+        if (req.usuario?.email) {
+            addValidEmail(req.usuario.email, 'usuarioActual');
         }
+
+        // Si el responsable no tiene email en la BD pero sí tiene Google conectado, obtener su correo de Google y guardarlo
+        if (!responsableEmailValido && vendedorResponsable && (vendedorResponsable.googleRefreshToken || vendedorResponsable.googleAccessToken)) {
+            try {
+                const { OAuth2Client } = require('google-auth-library');
+                const { google } = require('googleapis');
+                const oauthClient = new OAuth2Client(
+                    process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID,
+                    process.env.GOOGLE_CLIENT_SECRET
+                );
+                oauthClient.setCredentials({
+                    refresh_token: vendedorResponsable.googleRefreshToken,
+                    access_token: vendedorResponsable.googleAccessToken,
+                    expiry_date: parseGoogleExpiryToMillis(vendedorResponsable.googleTokenExpiry)
+                });
+                const oauth2 = google.oauth2({ version: 'v2', auth: oauthClient });
+                const userInfoRes = await Promise.race([
+                    oauth2.userinfo.v2.me.get(),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('Google userinfo timeout')), 3000))
+                ]);
+                const googleEmail = addValidEmail(userInfoRes?.data?.email, 'googleAccount');
+                if (googleEmail) {
+                    await db.prepare('UPDATE usuarios SET email = ? WHERE id = ?').run(googleEmail, closerIdNum);
+                    console.log(`📧 Email de Google (${googleEmail}) sincronizado para usuario ${closerIdNum}`);
+                }
+            } catch (googleEmailErr) {
+                console.warn('⚠️ No se pudo obtener email de Google para el responsable:', googleEmailErr.message);
+            }
+        }
+
         if (cliente.correo) {
             addValidEmail(cliente.correo, 'cliente');
         }
@@ -1674,6 +1708,7 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
         if (emailsAsistentes.length > 0 && hangoutLink) {
             try {
                 const { enviarInvitacionCalendario } = require('../services/emailService');
+                console.log('📧 Enviando invitación de calendario a:', emailsAsistentes);
                 // Enviar la invitación ICS con nuestro diseño HTML personalizado
                 await enviarInvitacionCalendario({
                     fechaInicioISO: fechaReunionISO,
