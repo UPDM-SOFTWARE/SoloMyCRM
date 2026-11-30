@@ -1536,29 +1536,47 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
         const finReunionISO = new Date(new Date(fechaReunion).getTime() + 45 * 60000).toISOString();
 
         let hangoutLink = null;
-        const emailsAsistentes = [];
+        const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const normalizeEmail = (val) => (typeof val === 'string' ? val.trim().toLowerCase() : '');
+        const emailsSet = new Set();
+        const addValidEmail = (raw, label) => {
+            const clean = normalizeEmail(raw);
+            if (!clean) return null;
+            if (!EMAIL_REGEX.test(clean)) {
+                console.warn(`⚠️ Correo inválido ignorado (${label}): "${raw}"`);
+                return null;
+            }
+            emailsSet.add(clean);
+            return clean;
+        };
 
-        // 1. Obtener detalles del closer y recolectar correos
-        const closerDetails = await db.prepare('SELECT email, nombre, googleRefreshToken, googleAccessToken, googleTokenExpiry FROM usuarios WHERE id = ?').get(closerIdNum);
-        
-        if (closerDetails && closerDetails.email) {
-            emailsAsistentes.push(closerDetails.email);
+        // 1. Obtener detalles del vendedor responsable y recolectar correos válidos sin duplicados
+        const vendedorResponsable = await db.prepare('SELECT email, nombre, googleRefreshToken, googleAccessToken, googleTokenExpiry FROM usuarios WHERE id = ?').get(closerIdNum);
+
+        if (vendedorResponsable && vendedorResponsable.email) {
+            addValidEmail(vendedorResponsable.email, 'vendedorResponsable');
         }
-        if (cliente.correo && cliente.correo.trim() !== '') {
-            emailsAsistentes.push(cliente.correo);
+        if (cliente.correo) {
+            addValidEmail(cliente.correo, 'cliente');
         }
+
+        const invitadosExtraSet = new Set();
         if (Array.isArray(invitadosExtra) && invitadosExtra.length > 0) {
-            invitadosExtra.forEach(inv => {
-                if (inv && !emailsAsistentes.includes(inv)) {
-                    emailsAsistentes.push(inv);
+            invitadosExtra.forEach((inv) => {
+                const validInv = addValidEmail(inv, 'invitadoExtra');
+                if (validInv) {
+                    invitadosExtraSet.add(validInv);
                 }
             });
         }
 
+        const emailsAsistentes = Array.from(emailsSet);
+        const invitadosExtraValidos = Array.from(invitadosExtraSet);
+
         if (plataformaReunion === 'google') {
             // ** GOOGLE CALENDAR INTEGRATION **
             try {
-                if (closerDetails && (closerDetails.googleRefreshToken || closerDetails.googleAccessToken)) {
+                if (vendedorResponsable && (vendedorResponsable.googleRefreshToken || vendedorResponsable.googleAccessToken)) {
                     const { OAuth2Client } = require('google-auth-library');
                     const { google } = require('googleapis');
 
@@ -1568,9 +1586,9 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
                     );
 
                     client.setCredentials({
-                        refresh_token: closerDetails.googleRefreshToken,
-                        access_token: closerDetails.googleAccessToken,
-                        expiry_date: parseGoogleExpiryToMillis(closerDetails.googleTokenExpiry)
+                        refresh_token: vendedorResponsable.googleRefreshToken,
+                        access_token: vendedorResponsable.googleAccessToken,
+                        expiry_date: parseGoogleExpiryToMillis(vendedorResponsable.googleTokenExpiry)
                     });
 
                     client.on('tokens', async (tokens) => {
@@ -1588,14 +1606,11 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
 
                     const calendar = google.calendar({ version: 'v3', auth: client });
 
-                    const attendeesList = [{ email: closerDetails.email }];
-                    if (cliente.correo && cliente.correo.trim() !== '') {
-                        attendeesList.push({ email: cliente.correo });
-                    }
+                    const attendeesList = emailsAsistentes.map((email) => ({ email }));
 
                     const event = {
                         summary: `[CITA AGENDADA] - ${cliente.nombres} ${cliente.apellidoPaterno}`,
-                        description: `[SISTEMA-CRM]\nCliente: ${cliente.telefono} - ${cliente.empresa || 'Sin empresa'}\nNotas: ${notas || 'Sin notas'}\nAgendado por Prospecter ${req.usuario.nombre}.`,
+                        description: `[SISTEMA-CRM]\nCliente: ${cliente.telefono} - ${cliente.empresa || 'Sin empresa'}\nNotas: ${notas || 'Sin notas'}\nAgendado por: ${req.usuario.nombre}.`,
                         start: { dateTime: fechaReunionISO, timeZone: 'America/Mexico_City' },
                         end: { dateTime: finReunionISO, timeZone: 'America/Mexico_City' },
                         attendees: attendeesList,
@@ -1654,6 +1669,8 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
         }
 
         // ** UNIVERSAL ICS EMAIL INVITATION **
+        let emailSent = false;
+        let emailWarning = null;
         if (emailsAsistentes.length > 0 && hangoutLink) {
             try {
                 const { enviarInvitacionCalendario } = require('../services/emailService');
@@ -1664,24 +1681,32 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
                     titulo: `[CITA] - ${cliente.nombres} ${cliente.apellidoPaterno}`,
                     descripcion: `Cliente: ${cliente.telefono} - ${cliente.empresa || 'Sin empresa'}\nNotas: ${notas || 'Sin notas'}\nAgendado por: ${req.usuario.nombre}.`,
                     jitsiLink: hangoutLink,
-                    emailsAsistentes: emailsAsistentes
+                    emailsAsistentes: emailsAsistentes,
+                    organizadorNombre: vendedorResponsable?.nombre || req.usuario.nombre || '',
+                    clienteNombre: `${cliente.nombres || ''} ${cliente.apellidoPaterno || ''}`.trim(),
+                    clienteEmpresa: cliente.empresa || '',
+                    notas: notas || ''
                 });
+                emailSent = true;
             } catch (calendarError) {
                 console.error('❌ Error al enviar invitación ICS universal:', calendarError.message);
+                emailWarning = calendarError.message || 'No se pudo enviar el correo de invitación';
                 // No detenemos el flujo, seguimos agendando la cita en CRM
             }
         } else if (!hangoutLink) {
+            emailWarning = 'No se generó un enlace de videollamada para enviar la invitación';
             console.warn('No se pudo enviar ICS universal porque no se pudo obtener un hangoutLink.');
         } else {
-            console.warn('No se pudo enviar ICS universal porque ni el cliente ni el closer tienen email válido.');
+            emailWarning = 'No hay correos válidos para enviar la invitación';
+            console.warn('No se pudo enviar ICS universal porque no hay correos válidos en los asistentes.');
         }
 
 
         const fechaDisplayMX = new Date(fechaReunion).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' });
         await db.prepare(`
-            INSERT INTO actividades (tipo, vendedor, cliente, fecha, descripcion, resultado, notas, cambioEtapa, etapaAnterior, etapaNueva, "googleMeetLink")
-            VALUES (?, ?, ?, ?, ?, 'pendiente', ?, ?, ?, ?, ?)
-        `).run('cita', prospectorId, cid, fechaReunionISO, `Reunión agendada para el ${fechaDisplayMX} por prospector ${req.usuario.nombre} → Asignada a closer`, notas || '', huboCambio ? 1 : 0, currentEtapa, nuevaEtapa, hangoutLink || '');
+            INSERT INTO actividades (tipo, vendedor, cliente, fecha, descripcion, resultado, notas, cambioEtapa, etapaAnterior, etapaNueva, "googleMeetLink", invitados)
+            VALUES (?, ?, ?, ?, ?, 'pendiente', ?, ?, ?, ?, ?, ?)
+        `).run('cita', prospectorId, cid, fechaReunionISO, `Reunión agendada para el ${fechaDisplayMX} por ${req.usuario.nombre}`, notas || '', huboCambio ? 1 : 0, currentEtapa, nuevaEtapa, hangoutLink || '', JSON.stringify(invitadosExtraValidos));
 
         const clienteActualizado = await db.prepare('SELECT * FROM clientes WHERE id = ?').get(cid);
         const actividadRow = await db.prepare('SELECT * FROM actividades WHERE cliente = ? ORDER BY id DESC LIMIT 1').get(cid);
@@ -1690,7 +1715,10 @@ router.post('/agendar-reunion', [auth, esVendedor], async (req, res) => {
             msg: 'Reunión agendada exitosamente',
             cliente: toMongoFormat(clienteActualizado),
             actividad: toMongoFormat(actividadRow),
-            hangoutLink: hangoutLink // Link de Meet retornado al frontend
+            hangoutLink: hangoutLink, // Link de Meet retornado al frontend
+            emailSent,
+            emailsEnviados: emailSent ? emailsAsistentes : [],
+            emailWarning
         });
     } catch (error) {
         console.error('Error al agendar reunión:', error);

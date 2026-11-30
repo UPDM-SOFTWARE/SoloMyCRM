@@ -807,16 +807,23 @@ const Calendario = () => {
       new Date(currentDate.getFullYear(), currentDate.getMonth() + 1),
     );
 
+  const isValidEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+
   const addInvitadoLocal = () => {
-    if (!invitadoInput) return;
     const normalized = invitadoInput.trim().toLowerCase();
-    if (normalized && !formData.invitados.includes(normalized)) {
+    if (!normalized) return;
+    if (!isValidEmail(normalized)) {
+      toast.error("Ingresa un correo electrónico válido");
+      return;
+    }
+    if (!formData.invitados.includes(normalized)) {
       setFormData({
         ...formData,
         invitados: [...formData.invitados, normalized],
       });
-      setInvitadoInput("");
     }
+    setInvitadoInput("");
   };
 
   const handleSubmit = async (e) => {
@@ -828,6 +835,20 @@ const Calendario = () => {
     if (formData.plataformaReunion === 'custom' && !formData.customLink) {
       toast.error("Ingresa el enlace para la videollamada");
       return;
+    }
+    const pendingInvitado = invitadoInput.trim().toLowerCase();
+    if (pendingInvitado) {
+      if (!isValidEmail(pendingInvitado)) {
+        toast.error("El correo del invitado no es válido");
+        return;
+      }
+      if (!formData.invitados.includes(pendingInvitado)) {
+        setFormData((prev) => ({
+          ...prev,
+          invitados: [...prev.invitados, pendingInvitado],
+        }));
+      }
+      setInvitadoInput("");
     }
     setShowConfirmModal(true);
   };
@@ -911,6 +932,13 @@ const Calendario = () => {
 
       toast.success("Cita agendada con éxito");
 
+      if (dataBackend.emailWarning || dataBackend.emailSent === false) {
+        toast.error(
+          `Cita guardada, pero hubo un problema al enviar el correo: ${dataBackend.emailWarning || "revisa los correos"}`,
+          { duration: 6000 },
+        );
+      }
+
       const finalLink = dataBackend.hangoutLink || dataBackend.meetLink;
       if (!finalLink) {
         toast("Cita guardada en CRM. No se generó enlace de Google Meet.");
@@ -971,7 +999,12 @@ const Calendario = () => {
       }
 
       toast.dismiss(loadingToast);
-      setFormData({ notas: "", invitados: [] });
+      setFormData({
+        notas: "",
+        invitados: [],
+        plataformaReunion: "mirotalk",
+        customLink: "",
+      });
       setInvitadoInput("");
       setSelectedTimeSlot(null);
       // We can optionally unset prospect string leaving closer alone for next booking.
@@ -1168,20 +1201,27 @@ const Calendario = () => {
                   className="flex-1 p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-300 bg-slate-50/50"
                 />
                 <button
+                  type="button"
                   onClick={() => {
-                    if (
-                      editInvitadoInput &&
-                      !editMeetingData.invitados.includes(editInvitadoInput)
-                    ) {
+                    const normalized = editInvitadoInput.trim().toLowerCase();
+                    if (!normalized) return;
+                    if (!isValidEmail(normalized)) {
+                      toast.error("Ingresa un correo electrónico válido");
+                      return;
+                    }
+                    const exists = editMeetingData.invitados.some(
+                      (i) => String(i).trim().toLowerCase() === normalized,
+                    );
+                    if (!exists) {
                       setEditMeetingData({
                         ...editMeetingData,
                         invitados: [
                           ...editMeetingData.invitados,
-                          editInvitadoInput,
+                          normalized,
                         ],
                       });
-                      setEditInvitadoInput("");
                     }
+                    setEditInvitadoInput("");
                   }}
                   className="px-3 bg-slate-900 text-white rounded-xl text-xs font-bold"
                 >
@@ -1368,6 +1408,7 @@ const Calendario = () => {
     const sourceList = contactType === "cliente" ? clientes : prospectos;
     const prospect = sourceList.find(p => String(p.id || p._id) === String(selectedProspect));
     if (!prospect) return null;
+    const responsable = closers.find(c => String(c.id || c._id) === String(selectedCloser));
 
     return (
       <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 backdrop-blur-md bg-slate-900/40 animate-in fade-in">
@@ -1409,14 +1450,22 @@ const Calendario = () => {
 
             <div>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Correos de Invitación</p>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                <p className="text-xs font-bold text-slate-700 flex items-center gap-2 mb-1.5">
-                  <Mail className="w-3.5 h-3.5 text-slate-400" />
-                  {prospect.correo || <span className="text-slate-400 italic font-medium">Sin correo registrado</span>}
+              <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1.5">
+                <p className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                  <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">
+                    {responsable?.email || <span className="text-slate-400 italic font-medium">Responsable sin correo</span>}
+                  </span>
+                </p>
+                <p className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">
+                    {prospect.correo || <span className="text-slate-400 italic font-medium">Sin correo registrado</span>}
+                  </span>
                 </p>
                 {formData.invitados.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-slate-200/60">
-                    <p className="text-[10px] font-bold text-slate-500 mb-1">Extras:</p>
+                    <p className="text-[10px] font-bold text-slate-500 mb-1">Invitados adicionales:</p>
                     <div className="flex flex-col gap-1">
                       {formData.invitados.map(inv => (
                         <p key={inv} className="text-[11px] text-slate-600 font-medium ml-2">- {inv}</p>
@@ -1826,7 +1875,7 @@ const Calendario = () => {
                             {/* Closer */}
                             <div>
                               <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                                {currentUser?.rol === "vendedor" ? "Responsable" : "Closer"}
+                                Responsable
                               </label>
                               <div className="relative">
                                 <select

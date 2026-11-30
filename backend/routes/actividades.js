@@ -220,13 +220,30 @@ router.put('/:id', auth, async (req, res) => {
             return res.status(403).json({ mensaje: 'No tienes permiso para editar esta actividad' });
         }
 
-        const { descripcion, resultado, notas, fecha } = req.body;
+        const { descripcion, resultado, notas, fecha, invitados } = req.body;
         const updates = [];
         const params = [];
         if (descripcion !== undefined) { updates.push('descripcion = ?'); params.push(descripcion); }
         if (resultado) { updates.push('resultado = ?'); params.push(resultado); }
         if (notas !== undefined) { updates.push('notas = ?'); params.push(notas); }
         if (fecha !== undefined) { updates.push('fecha = ?'); params.push(new Date(fecha).toISOString()); }
+        if (invitados !== undefined) {
+            if (Array.isArray(invitados)) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const cleanedInvitados = Array.from(
+                    new Set(
+                        invitados
+                            .map((i) => (typeof i === 'string' ? i.trim().toLowerCase() : ''))
+                            .filter((i) => emailRegex.test(i))
+                    )
+                );
+                updates.push('invitados = ?');
+                params.push(JSON.stringify(cleanedInvitados));
+            } else if (typeof invitados === 'string') {
+                updates.push('invitados = ?');
+                params.push(invitados);
+            }
+        }
         
         if (updates.length) {
             params.push(id);

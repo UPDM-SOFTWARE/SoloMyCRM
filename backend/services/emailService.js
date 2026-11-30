@@ -110,28 +110,69 @@ const enviarCorreoBienvenida = async (emailUsuario, nombre = 'Usuario', usuario 
 /**
  * Envia una invitación de calendario (archivo .ics) por correo electrónico.
  */
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const escapeHtml = (value = '') =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const detectarPlataforma = (url = '') => {
+  const lower = String(url).toLowerCase();
+  if (lower.includes('meet.google.com')) return 'Google Meet';
+  if (lower.includes('mirotalk.com')) return 'MiroTalk';
+  if (lower.includes('zoom.us')) return 'Zoom';
+  if (lower.includes('teams.microsoft.com')) return 'Microsoft Teams';
+  return 'Videollamada';
+};
+
 const enviarInvitacionCalendario = async ({
   fechaInicioISO, // formato ISO (ej. '2023-10-15T10:00:00Z')
   duracionMinutos = 45,
   titulo,
-  descripcion,
+  descripcion = '',
   jitsiLink,
   emailsAsistentes,
+  organizadorNombre = '',
+  clienteNombre = '',
+  clienteEmpresa = '',
+  notas = '',
 }) => {
   try {
-    // 1. Preparar la fecha para la librería ics (espera [YYYY, M, D, H, m])
+    const cleanEmails = Array.from(
+      new Set(
+        (Array.isArray(emailsAsistentes) ? emailsAsistentes : [])
+          .map((e) => (typeof e === 'string' ? e.trim().toLowerCase() : ''))
+          .filter((e) => EMAIL_REGEX.test(e))
+      )
+    );
+
+    if (cleanEmails.length === 0) {
+      throw new Error('No hay correos válidos para enviar la invitación');
+    }
+
+    const senderEmail = process.env.RESEND_FROM_EMAIL || 'notificaciones@solomycrm.com';
+
+    // 1. Preparar la fecha en UTC para la librería ics (espera [YYYY, M, D, H, m])
     const startDate = new Date(fechaInicioISO);
+    const endDate = new Date(startDate.getTime() + duracionMinutos * 60000);
     const dateArray = [
-      startDate.getFullYear(),
-      startDate.getMonth() + 1,
-      startDate.getDate(),
-      startDate.getHours(),
-      startDate.getMinutes()
+      startDate.getUTCFullYear(),
+      startDate.getUTCMonth() + 1,
+      startDate.getUTCDate(),
+      startDate.getUTCHours(),
+      startDate.getUTCMinutes()
     ];
 
-    // 2. Crear el evento ICS
+    // 2. Crear el evento ICS con método REQUEST
     const event = {
+      method: 'REQUEST',
       start: dateArray,
+      startInputType: 'utc',
+      startOutputType: 'utc',
       duration: { minutes: duracionMinutos },
       title: titulo,
       description: `${descripcion}\n\nEnlace de la videollamada: ${jitsiLink}`,
@@ -139,8 +180,8 @@ const enviarInvitacionCalendario = async ({
       url: jitsiLink,
       status: 'CONFIRMED',
       busyStatus: 'BUSY',
-      organizer: { name: 'SoloMyCRM', email: 'notificaciones@solomycrm.com' },
-      attendees: emailsAsistentes.map(email => ({
+      organizer: { name: 'SoloMyCRM', email: senderEmail },
+      attendees: cleanEmails.map(email => ({
         name: email.split('@')[0],
         email: email,
         rsvp: true,
@@ -159,67 +200,202 @@ const enviarInvitacionCalendario = async ({
     const icsContent = value;
     const base64Ics = Buffer.from(icsContent).toString('base64');
 
+    // Preparar datos formateados para la plantilla de correo
+    const tz = 'America/Mexico_City';
+    const mesCorto = startDate
+      .toLocaleDateString('es-MX', { timeZone: tz, month: 'short' })
+      .replace(/\./g, '')
+      .toUpperCase();
+    const diaNumero = startDate.toLocaleDateString('es-MX', { timeZone: tz, day: '2-digit' });
+    const fechaLargaRaw = startDate.toLocaleDateString('es-MX', {
+      timeZone: tz,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    const fechaLarga = fechaLargaRaw.charAt(0).toUpperCase() + fechaLargaRaw.slice(1);
+    const horaInicio = startDate.toLocaleTimeString('es-MX', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const horaFin = endDate.toLocaleTimeString('es-MX', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const fechaAsunto = startDate.toLocaleString('es-MX', {
+      timeZone: tz,
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+
+    const tituloLimpio = String(titulo || 'Reunión').replace(/^\[CITA\]\s*-\s*/i, '').trim() || 'Reunión';
+    const encabezadoReunion = clienteNombre ? `Reunión con ${clienteNombre}` : tituloLimpio;
+    const plataforma = detectarPlataforma(jitsiLink);
+    const notasLimpias = String(notas || '').trim()
+      || (!organizadorNombre && !clienteEmpresa && !clienteNombre && descripcion ? String(descripcion).trim() : '');
+    const linkSeguro = escapeHtml(jitsiLink || '');
+
+    const filasDetalle = [];
+    if (organizadorNombre) {
+      filasDetalle.push(`
+        <tr>
+          <td valign="top" style="padding: 7px 12px 7px 0; font-size: 13px; color: #71717a; width: 110px; font-weight: 500;">Organizador</td>
+          <td valign="top" style="padding: 7px 0; font-size: 13px; color: #09090b; font-weight: 600;">${escapeHtml(organizadorNombre)}</td>
+        </tr>
+      `);
+    }
+    if (clienteEmpresa) {
+      filasDetalle.push(`
+        <tr>
+          <td valign="top" style="padding: 7px 12px 7px 0; font-size: 13px; color: #71717a; width: 110px; font-weight: 500;">Empresa</td>
+          <td valign="top" style="padding: 7px 0; font-size: 13px; color: #09090b; font-weight: 600;">${escapeHtml(clienteEmpresa)}</td>
+        </tr>
+      `);
+    }
+    filasDetalle.push(`
+      <tr>
+        <td valign="top" style="padding: 7px 12px 7px 0; font-size: 13px; color: #71717a; width: 110px; font-weight: 500;">Plataforma</td>
+        <td valign="top" style="padding: 7px 0; font-size: 13px; color: #09090b; font-weight: 600;">${escapeHtml(plataforma)}</td>
+      </tr>
+    `);
+    const asistentesHtml = cleanEmails
+      .map(
+        (email) =>
+          `<span style="display: inline-block; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #27272a; font-weight: 500; margin: 0 6px 6px 0;">${escapeHtml(email)}</span>`
+      )
+      .join('');
+    filasDetalle.push(`
+      <tr>
+        <td valign="top" style="padding: 7px 12px 2px 0; font-size: 13px; color: #71717a; width: 110px; font-weight: 500;">Asistentes</td>
+        <td valign="top" style="padding: 5px 0 2px 0;">${asistentesHtml}</td>
+      </tr>
+    `);
+    if (notasLimpias) {
+      filasDetalle.push(`
+        <tr>
+          <td valign="top" style="padding: 9px 12px 2px 0; font-size: 13px; color: #71717a; width: 110px; font-weight: 500;">Notas</td>
+          <td valign="top" style="padding: 9px 0 2px 0; font-size: 13px; line-height: 1.5; color: #3f3f46;">${escapeHtml(notasLimpias).replace(/\n/g, '<br/>')}</td>
+        </tr>
+      `);
+    }
+
     // 3. Enviar el correo con Resend incluyendo el adjunto
-    const senderEmail = process.env.RESEND_FROM_EMAIL || 'notificaciones@solomycrm.com';
     const data = await resend.emails.send({
       from: `SoloMyCRM Calendario <${senderEmail}>`,
-      to: emailsAsistentes,
-      subject: `Invitación a Videollamada: ${titulo.replace('[CITA] - ', '')}`,
+      to: cleanEmails,
+      subject: `Invitación a reunión: ${tituloLimpio} (${fechaAsunto})`,
       html: `
         <!DOCTYPE html>
-        <html>
+        <html lang="es">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         </head>
-        <body style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 40px 0;">
-          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f8fafc;">
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 36px 12px; -webkit-font-smoothing: antialiased;">
+          <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">
+            ${escapeHtml(fechaLarga)} · ${escapeHtml(horaInicio)} – ${escapeHtml(horaFin)} hrs (CDMX) · ${escapeHtml(plataforma)}
+          </div>
+          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f4f4f5;">
             <tr>
               <td align="center">
-                <table width="100%" max-width="600" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); margin: 0 auto;">
+                <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 14px; overflow: hidden; margin: 0 auto; border: 1px solid #e4e4e7; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);">
                   
                   <!-- Header -->
                   <tr>
-                    <td align="center" style="background-color: #0f172a; padding: 35px 20px;">
-                      <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;">SoloMyCRM</h1>
+                    <td align="center" style="background-color: #ffffff; padding: 32px 40px 20px 40px; border-bottom: 1px solid #e4e4e7;">
+                      <div style="display: inline-block; text-align: center;">
+                        <img src="https://solomycrm.com/ISOTIPO%20SOLOMYCRM.png" alt="SoloMyCRM" height="40" style="vertical-align: middle; margin-right: 10px; border: 0;" />
+                        <span style="color: #09090b; font-size: 24px; font-weight: 800; letter-spacing: -0.04em; vertical-align: middle;">SoloMyCRM</span>
+                      </div>
                     </td>
                   </tr>
 
                   <!-- Content -->
                   <tr>
-                    <td style="padding: 40px 35px; color: #334155;">
-                      <h2 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 20px;">Invitación a Videollamada</h2>
-                      <p style="font-size: 15px; line-height: 1.6; margin: 0 0 15px 0;">Hola,</p>
-                      <p style="font-size: 15px; line-height: 1.6; margin: 0 0 25px 0;">Has sido invitado a una nueva reunión. A continuación encontrarás todos los detalles para conectarte:</p>
-                      
-                      <!-- Info Box -->
-                      <div style="background-color: #f1f5f9; border-radius: 12px; padding: 25px; margin-bottom: 35px; border: 1px solid #e2e8f0;">
-                        <p style="margin: 0 0 12px 0; font-size: 14px; line-height: 1.6;"><strong>📝 Asunto:</strong> ${titulo.replace('[CITA] - ', '')}</p>
-                        <p style="margin: 0 0 12px 0; font-size: 14px; line-height: 1.6;"><strong>📅 Fecha y Hora:</strong> ${new Date(fechaInicioISO).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'long', timeStyle: 'short' })} Hrs</p>
-                        <p style="margin: 0; font-size: 14px; line-height: 1.6;"><strong>📋 Detalles adicionales:</strong><br/>${descripcion.replace(/\n/g, '<br/>')}</p>
+                    <td style="padding: 36px 40px; color: #3f3f46;">
+                      <div style="margin-bottom: 14px;">
+                        <span style="display: inline-block; background-color: #f4f4f5; color: #18181b; border: 1px solid #e4e4e7; border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;">Invitación a reunión</span>
                       </div>
+                      <h2 style="font-size: 22px; font-weight: 700; color: #09090b; margin: 0 0 10px 0; letter-spacing: -0.02em; line-height: 1.3;">${escapeHtml(encabezadoReunion)}</h2>
+                      <p style="font-size: 15px; line-height: 1.6; margin: 0 0 28px 0; color: #52525b;">Tienes una videollamada agendada. Aquí tienes el horario, la lista de participantes y el enlace directo para conectarte.</p>
+
+                      <!-- Structured Meeting Card -->
+                      <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 12px; margin-bottom: 28px;">
+                        <tr>
+                          <td style="padding: 22px 24px;">
+                            <!-- Date Header Row -->
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                              <tr>
+                                <td width="58" valign="top" style="padding-right: 16px;">
+                                  <table width="54" border="0" cellspacing="0" cellpadding="0" style="border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; background-color: #ffffff; text-align: center;">
+                                    <tr>
+                                      <td style="background-color: #09090b; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; text-transform: uppercase;">${escapeHtml(mesCorto)}</td>
+                                    </tr>
+                                    <tr>
+                                      <td style="padding: 7px 0; color: #09090b; font-size: 22px; font-weight: 800; line-height: 1;">${escapeHtml(diaNumero)}</td>
+                                    </tr>
+                                  </table>
+                                </td>
+                                <td valign="middle">
+                                  <p style="margin: 0 0 4px 0; font-size: 16px; font-weight: 700; color: #09090b; line-height: 1.3;">${escapeHtml(fechaLarga)}</p>
+                                  <p style="margin: 0; font-size: 14px; color: #52525b; font-weight: 500;">${escapeHtml(horaInicio)} – ${escapeHtml(horaFin)} hrs (CDMX) &middot; ${duracionMinutos} min</p>
+                                </td>
+                              </tr>
+                            </table>
+
+                            <!-- Divider -->
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 18px 0 12px 0;">
+                              <tr>
+                                <td style="border-top: 1px solid #e4e4e7; font-size: 0; line-height: 0;">&nbsp;</td>
+                              </tr>
+                            </table>
+
+                            <!-- Detail Rows -->
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                              ${filasDetalle.join('')}
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
 
                       <!-- Action Button -->
                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                         <tr>
                           <td align="center">
-                            <a href="${jitsiLink}" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Unirse a la Videollamada</a>
-                            <p style="font-size: 12px; color: #94a3b8; margin-top: 15px;">O copia y pega este enlace en tu navegador:<br/><a href="${jitsiLink}" style="color: #2563eb; text-decoration: underline;">${jitsiLink}</a></p>
+                            <a href="${linkSeguro}" style="display: inline-block; background-color: #09090b; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 15px; border: 1px solid #09090b;">Unirse a la videollamada</a>
+                            <p style="font-size: 12px; color: #71717a; margin: 16px 0 0 0; line-height: 1.5;">
+                              Si el botón no funciona, copia y pega este enlace:<br/>
+                              <a href="${linkSeguro}" style="color: #09090b; text-decoration: underline; word-break: break-all;">${linkSeguro}</a>
+                            </p>
                           </td>
                         </tr>
                       </table>
+                    </td>
+                  </tr>
 
-                      <!-- Attachment Notice -->
-                      <p style="font-size: 13px; color: #64748b; margin-top: 35px; margin-bottom: 0; border-top: 1px solid #e2e8f0; padding-top: 25px; line-height: 1.5;">
-                        📎 <strong>Importante:</strong> Hemos adjuntado un archivo <code>invite.ics</code> a este correo. Ábrelo o descárgalo para guardar esta reunión directamente en tu calendario de preferencia (Google Calendar, Outlook, Apple Calendar).
+                  <!-- Calendar Attachment Tip Band -->
+                  <tr>
+                    <td style="background-color: #fafafa; padding: 22px 40px; border-top: 1px solid #e4e4e7;">
+                      <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #09090b;">Agregar a tu calendario</p>
+                      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #71717a;">
+                        Adjuntamos el archivo <code style="background-color: #e4e4e7; color: #18181b; padding: 1px 5px; border-radius: 4px; font-size: 12px;">invite.ics</code> para que confirmes y guardes esta cita en Google Calendar, Outlook o Apple Calendar.
                       </p>
                     </td>
                   </tr>
 
                   <!-- Footer -->
                   <tr>
-                    <td align="center" style="background-color: #f8fafc; padding: 20px; border-top: 1px solid #e2e8f0;">
-                      <p style="margin: 0; font-size: 12px; color: #94a3b8;">Este es un mensaje automático generado por <strong>SoloMyCRM</strong>.<br/>Por favor, no respondas a este correo.</p>
+                    <td align="center" style="background-color: #ffffff; padding: 22px 40px; border-top: 1px solid #e4e4e7;">
+                      <p style="margin: 0 0 4px 0; font-size: 12px; color: #a1a1aa;">&copy; ${new Date().getFullYear()} SoloMyCRM. Todos los derechos reservados.</p>
+                      <p style="margin: 0; font-size: 11px; color: #a1a1aa;">Mensaje automático de calendario &middot; No respondas a este correo.</p>
                     </td>
                   </tr>
 
@@ -234,10 +410,16 @@ const enviarInvitacionCalendario = async ({
         {
           filename: 'invite.ics',
           content: base64Ics,
-          content_type: 'text/calendar; method=REQUEST'
+          contentType: 'text/calendar; method=REQUEST; charset=UTF-8'
         }
       ]
     });
+
+    if (data?.error) {
+      const errMsg = data.error.message || JSON.stringify(data.error);
+      console.error('❌ Resend rechazó la invitación de calendario:', data.error);
+      throw new Error(`Error de Resend al enviar invitación: ${errMsg}`);
+    }
 
     console.log('Invitación de calendario enviada:', data);
     return data;
